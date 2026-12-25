@@ -1,0 +1,6 @@
+/build/
+*.rdb
+*.aof
+dump.rdb
+appendonly.aof
+*.log
