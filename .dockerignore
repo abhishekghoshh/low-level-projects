@@ -1,0 +1,22 @@
+# The docs image only needs the MkDocs configuration, requirements, and docs.
+/rust/http11_server/target/
+/rust/huffzip/target/
+/**/build/
+
+# Local environments, generated output, and caches
+.git/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/site/
+**/.cache/
+
+# Never send local secrets or OS metadata to the build context
+**/.env
+**/.env.*
+**/.DS_Store
+**/todos.db
+**/*.db

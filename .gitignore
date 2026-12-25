@@ -1,0 +1,44 @@
+# Build artifacts — never commit compiled output (per-project .gitignore
+# files mirror these; listing them at the root keeps stray/odd paths out too)
+build/
+target/
+
+# Scratch outputs + runtime state
+usage.txt
+*.huf
+*.out
+*.log
+*.db
+*.db-wal
+*.db-shm
+*.rdb
+*.aof
+server.pid
+sample.txt
+
+# MkDocs output
+site/
+
+# Python environments and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Local agent/tool state (settings can contain permission grants; keep out)
+.commandcode/settings.json
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.template
+
+# macOS / editors / misc
+.DS_Store
+.cache
+*.swp
+*~
