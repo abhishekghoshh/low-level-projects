@@ -13,3 +13,4 @@
 - [8. Memory & Performance Diagnostics (Race Detector, pprof, Valgrind/perf)](docs/08-memory-and-performance-diagnostics.md)
 - [9. Contributing — How to Get Started](docs/09-contributing.md)
 - [10. Known Issues](docs/10-known-issues.md)
+- [11. Features](docs/11-features.md)
