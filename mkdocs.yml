@@ -21,6 +21,7 @@ nav:
       - "Memory & performance diagnostics": c-allocator/08-memory-and-performance-diagnostics.md
       - "Contributing — how to get started": c-allocator/09-contributing.md
       - "Known issues": c-allocator/10-known-issues.md
+      - "Features": c-allocator/11-features.md
     - HTTP/1.1 Server:
       - "Architecture": c-http11_server/00-architecture.md
       - "Architecture & Request Lifecycle": c-http11_server/01-architecture-and-lifecycle.md
@@ -45,6 +46,7 @@ nav:
       - "Memory & Performance Diagnostics (ASan/UBSan, Valgrind, perf)": c-huffzip/08-memory-and-performance-diagnostics.md
       - "Contributing — How to Get Started": c-huffzip/09-contributing.md
       - "Known Issues": c-huffzip/10-known-issues.md
+      - "Features": c-huffzip/11-features.md
     - miniredis:
       - "Architecture — a contributor's handbook": c-miniredis/00-architecture.md
       - "Server Lifecycle & Event Loop": c-miniredis/01-server-lifecycle-and-event-loop.md
@@ -57,6 +59,19 @@ nav:
       - "Testing": c-miniredis/08-testing.md
       - "Known Issues & Limitations": c-miniredis/09-known-issues.md
       - "miniredis Features": c-miniredis/10-features.md
+    - raft:
+      - "Architecture": c-raft/00-architecture.md
+      - "Theory: What Raft Is, Why It's Needed, Log Matching & Leader Completeness": c-raft/01-theory.md
+      - "Internal Data Structures & Invariants": c-raft/02-data-structures.md
+      - "Protocol Walkthrough: Election, Replication, Snapshots, Membership": c-raft/03-protocol-walkthrough.md
+      - "Function Reference (every public & internal function)": c-raft/04-function-reference.md
+      - "Compilation & Execution Instructions": c-raft/05-compilation-and-execution.md
+      - "Example Commands & Integration Guide": c-raft/06-example-commands.md
+      - "Test Cases & Verification Script": c-raft/07-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics (ASan/UBSan, Valgrind, perf)": c-raft/08-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": c-raft/09-contributing.md
+      - "Known Issues & Limitations": c-raft/10-known-issues.md
+      - "Features": c-raft/11-features.md
 
   - Go:
     - HTTP/1.1 Server:
@@ -84,6 +99,7 @@ nav:
       - "Memory & Performance Diagnostics (Race Detector, pprof, Valgrind/perf)": golang-huffzip/08-memory-and-performance-diagnostics.md
       - "Contributing — How to Get Started": golang-huffzip/09-contributing.md
       - "Known Issues": golang-huffzip/10-known-issues.md
+      - "Features": golang-huffzip/11-features.md
 
   - Rust:
     - HTTP/1.1 Server:
@@ -110,6 +126,7 @@ nav:
       - "Memory & Performance Diagnostics (builds, profilers, leak checks)": rust-huffzip/08-memory-and-performance-diagnostics.md
       - "Contributing — How to Get Started": rust-huffzip/09-contributing.md
       - "Known Issues": rust-huffzip/10-known-issues.md
+      - "Features": rust-huffzip/11-features.md
 theme:
   name: material
   features:
