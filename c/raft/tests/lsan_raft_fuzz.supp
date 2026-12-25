@@ -1,0 +1,2 @@
+# Suppress in-flight harness queue allocations only when a fuzz assertion aborts.
+leak:sim_replay_fail

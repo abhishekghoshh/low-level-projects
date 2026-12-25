@@ -1,0 +1,6 @@
+# Build artifacts (objects + library + test binary + CMake tree)
+/build/
+/build-cmake/
+
+# Local scratch files
+*.log

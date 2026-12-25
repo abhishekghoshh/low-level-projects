@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Raft Fuzz &amp; Fault Inspector</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" />
+  <style>
+    body { background: #f4f6f9; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.88rem; }
+    .kpi-val { font-size: 1.7rem; font-weight: 600; line-height: 1.2; }
+    .dropzone {
+      border: 2px dashed #546e7a;
+      border-radius: 6px;
+      padding: 20px;
+      text-align: center;
+      background: #fff;
+      cursor: pointer;
+    }
+    .dropzone.dragover { border-color: #1565c0; background: #e3f2fd; }
+    .bar-track { height: 10px; background: #eceff1; border-radius: 5px; overflow: hidden; }
+    .bar-fill { height: 100%; background: #1e88e5; transition: width 0.2s ease; }
+    pre.replay-box {
+      background: #263238;
+      color: #eceff1;
+      padding: 12px;
+      border-radius: 4px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <nav class="blue-grey darken-3">
+    <div class="nav-wrapper container">
+      <a href="#!" class="brand-logo" style="font-size:1.35rem;">Raft Fuzz Inspector</a>
+      <ul class="right hide-on-med-and-down">
+        <li><span id="status-chip" class="new badge grey" data-badge-caption="IDLE"></span></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container" style="margin-top: 24px; margin-bottom: 40px;">
+    <div class="card-panel white">
+      <div class="row" style="margin-bottom:0;">
+        <div class="col s12 m7">
+          <div id="dropzone" class="dropzone">
+            <p style="margin:0 0 8px;">Drop <strong>raft_smoke.json</strong> / <strong>raft_nightly_fuzz.json</strong> or trace <strong>.jsonl</strong> here, or pick files:</p>
+            <input id="file-input" type="file" accept=".json,.jsonl,.ndjson,.log,.txt" multiple />
+          </div>
+        </div>
+        <div class="col s12 m5">
+          <div class="input-field" style="margin-top:0;">
+            <input id="binary-path" type="text" value="./build/test_raft" class="mono" />
+            <label for="binary-path" class="active">Test binary path for replay</label>
+          </div>
+          <button id="load-sample-btn" class="btn waves-effect waves-light blue-grey darken-1" type="button">
+            Load Sample Abort Run
+          </button>
+          <button id="copy-replay-btn" class="btn waves-effect waves-light blue" type="button">
+            Copy Replay Cmd
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row" id="kpi-row">
+      <div class="col s6 m3"><div class="card-panel white center"><div class="grey-text">Seeds</div><div id="kpi-seeds" class="kpi-val">-</div></div></div>
+      <div class="col s6 m3"><div class="card-panel white center"><div class="grey-text">Drops</div><div id="kpi-drops" class="kpi-val">-</div></div></div>
+      <div class="col s6 m3"><div class="card-panel white center"><div class="grey-text">Overflow Drops</div><div id="kpi-overflow" class="kpi-val">-</div></div></div>
+      <div class="col s6 m3"><div class="card-panel white center"><div class="grey-text">Crashes / Partitions</div><div id="kpi-faults" class="kpi-val">-</div></div></div>
+    </div>
+
+    <div class="card-panel white">
+      <h6 style="margin-top:0;">Failure &amp; Replay Details</h6>
+      <div id="failure-banner" class="card-panel red lighten-5 red-text text-darken-4 hide"></div>
+      <pre id="replay-cmd" class="replay-box mono">RAFT_FUZZ_START=1000 RAFT_FUZZ_SEEDS=1 ./build/test_raft</pre>
+
+      <h6>Fault Ratios (relative to total fault events)</h6>
+      <div id="ratio-bars"></div>
+    </div>
+
+    <div class="card-panel white">
+      <div class="row" style="margin-bottom:8px;">
+        <div class="col s12 m6"><h6 style="margin:0;">Loaded Runs &amp; Optional Trace Events</h6></div>
+        <div class="col s12 m6">
+          <input id="filter-input" type="text" placeholder="Filter runs or trace lines (seed, RPC, phase)..." />
+        </div>
+      </div>
+
+      <table class="striped responsive-table" id="runs-table">
+        <thead>
+          <tr>
+            <th>Suite</th>
+            <th>Status</th>
+            <th>Seeds x Steps</th>
+            <th>Drops</th>
+            <th>Overflow</th>
+            <th>Reordered</th>
+            <th>Crashes</th>
+            <th>Partitions</th>
+            <th>Failing Seed</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="trace-section" class="hide" style="margin-top:20px;">
+        <h6>Trace Scrubber</h6>
+        <p class="range-field">
+          <input id="trace-slider" type="range" min="0" max="0" value="0" />
+        </p>
+        <div id="trace-selected" class="card-panel blue-grey lighten-5 mono"></div>
+      </div>
+    </div>
+    <div class="card-panel white">
+      <h6 style="margin-top:0;">Run locally (localhost)</h6>
+      <p class="grey-text text-darken-1" style="margin-top:0;">
+        From the repository root, serve this folder and open the page over
+        <span class="mono">127.0.0.1</span> so fetch/module rules and clipboard access behave normally.
+        Drop summary files from <span class="mono">build-cmake/raft_fuzz_artifacts/</span>
+        (e.g. <span class="mono">raft_smoke.json</span>) or paste a log into the dropzone.
+      </p>
+      <pre class="replay-box mono"># Python 3, from the repository root
+python3 -m http.server 8080 --bind 127.0.0.1
+# open http://127.0.0.1:8080/c/raft/tools/raft_inspector.html
+
+# Node.js alternative:
+npx --yes http-server . -p 8080 -a 127.0.0.1</pre>
+      <p class="grey-text" style="margin-bottom:0;">
+        Binding to <span class="mono">127.0.0.1</span> keeps artifacts off your LAN.
+        Stop the server with Ctrl+C. Needs internet once for the Materialize CDN.
+      </p>
+    </div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script>
+    const state = { runs: [], traces: [] };
+
+    const sampleAbort = {
+      suite: "raft_smoke",
+      status: "abort",
+      failing_seed: 1007,
+      failing_step: 142,
+      failing_seq: 891,
+      failing_phase: "sweep",
+      failure_expr: "commit == anchor_commit",
+      failure_file: "tests/test_raft.c",
+      failure_line: 1184,
+      start_seed: 1000,
+      seeds: 16,
+      steps: 200,
+      strict_overflow: true,
+      max_overflow_drops: 256,
+      max_overflow_warnings: 8,
+      warnings_emitted: 0,
+      warnings_suppressed: 0,
+      drops: 1420,
+      overflow_drops: 12,
+      reordered: 980,
+      crashes: 19,
+      partitions: 11
+    };
+
+    function parseInputText(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      // Try single JSON summary object first
+      try {
+        const obj = JSON.parse(trimmed);
+        if (obj && typeof obj === "object" && "suite" in obj && "status" in obj) {
+          state.runs.push(obj);
+          return;
+        }
+      } catch (_) { /* fall through to line parsing */ }
+
+      // Parse JSONL / prefixed log lines
+      for (const rawLine of trimmed.split(/\r?\n/)) {
+        const line = rawLine.trim();
+        if (!line) continue;
+        const jsonMatch = line.match(/\[raft-fuzz-json\]\s*(\{.*\})$/);
+        const candidate = jsonMatch ? jsonMatch[1] : (line.startsWith("{") ? line : null);
+        if (candidate) {
+          try {
+            const parsed = JSON.parse(candidate);
+            if ("status" in parsed && "drops" in parsed) state.runs.push(parsed);
+            else state.traces.push(parsed);
+            continue;
+          } catch (_) {}
+        }
+        const replayMatch = line.match(/RAFT_FUZZ_START=(\d+)/);
+        if (replayMatch) {
+          state.traces.push({ raw: line, seed: Number(replayMatch[1]) });
+        }
+      }
+    }
+
+    function buildReplayCmd(run) {
+      const bin = document.getElementById("binary-path").value.trim() || "./build/test_raft";
+      const seed = run && run.failing_seed != null ? run.failing_seed : (run ? run.start_seed : 1000);
+      const steps = run && run.steps ? run.steps : 200;
+      return `RAFT_FUZZ_START=${seed} RAFT_FUZZ_SEEDS=1 RAFT_FUZZ_STEPS=${steps} ${bin}`;
+    }
+
+    function renderBars(run) {
+      const items = [
+        ["Drops", run.drops || 0],
+        ["Overflow", run.overflow_drops || 0],
+        ["Reordered", run.reordered || 0],
+        ["Crashes", run.crashes || 0],
+        ["Partitions", run.partitions || 0]
+      ];
+      const maxVal = Math.max(1, ...items.map(([, v]) => v));
+      const host = document.getElementById("ratio-bars");
+      host.innerHTML = items.map(([label, val]) => {
+        const pct = Math.round((val / maxVal) * 100);
+        return `<div style="margin-bottom:8px;">
+          <div class="mono">${label}: ${val}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        </div>`;
+      }).join("");
+    }
+
+    function render() {
+      const filter = document.getElementById("filter-input").value.trim().toLowerCase();
+      const runs = state.runs.filter(r => !filter || JSON.stringify(r).toLowerCase().includes(filter));
+      const active = runs[runs.length - 1] || state.runs[state.runs.length - 1];
+
+      const chip = document.getElementById("status-chip");
+      const banner = document.getElementById("failure-banner");
+
+      if (active) {
+        chip.textContent = (active.status || "unknown").toUpperCase();
+        chip.className = "new badge " + (active.status === "pass" ? "green" : "red");
+
+        document.getElementById("kpi-seeds").textContent = active.seeds ?? "-";
+        document.getElementById("kpi-drops").textContent = active.drops ?? "-";
+        document.getElementById("kpi-overflow").textContent = active.overflow_drops ?? "-";
+        document.getElementById("kpi-faults").textContent = `${active.crashes ?? 0} / ${active.partitions ?? 0}`;
+        renderBars(active);
+
+        if (active.status !== "pass" && active.failing_seed != null) {
+          banner.classList.remove("hide");
+          banner.innerHTML = `<strong>Abort:</strong> seed <code>${active.failing_seed}</code> at step <code>${active.failing_step}</code> (phase <code>${active.failing_phase || "?"}</code>, seq <code>${active.failing_seq ?? "?"}</code>)<br/>
+            <code>${active.failure_file || ""}:${active.failure_line || ""}</code> — <code>${active.failure_expr || ""}</code>`;
+        } else {
+          banner.classList.add("hide");
+        }
+        document.getElementById("replay-cmd").textContent = buildReplayCmd(active);
+      }
+
+      const tbody = document.querySelector("#runs-table tbody");
+      tbody.innerHTML = runs.map(r => `<tr>
+        <td class="mono">${r.suite || ""}</td>
+        <td><span class="new badge ${r.status === "pass" ? "green" : "red"}" data-badge-caption="">${r.status || ""}</span></td>
+        <td class="mono">${r.seeds ?? 0} x ${r.steps ?? 0}</td>
+        <td class="mono">${r.drops ?? 0}</td>
+        <td class="mono">${r.overflow_drops ?? 0}</td>
+        <td class="mono">${r.reordered ?? 0}</td>
+        <td class="mono">${r.crashes ?? 0}</td>
+        <td class="mono">${r.partitions ?? 0}</td>
+        <td class="mono">${r.failing_seed ?? "-"}</td>
+      </tr>`).join("");
+
+      const traces = state.traces.filter(t => !filter || JSON.stringify(t).toLowerCase().includes(filter));
+      const traceSec = document.getElementById("trace-section");
+      if (traces.length > 0) {
+        traceSec.classList.remove("hide");
+        const slider = document.getElementById("trace-slider");
+        slider.max = String(traces.length - 1);
+        const idx = Math.min(Number(slider.value) || 0, traces.length - 1);
+        document.getElementById("trace-selected").textContent = JSON.stringify(traces[idx], null, 2);
+      } else {
+        traceSec.classList.add("hide");
+      }
+    }
+
+    async function handleFiles(files) {
+      for (const f of files) {
+        parseInputText(await f.text());
+      }
+      render();
+    }
+
+    const dz = document.getElementById("dropzone");
+    dz.addEventListener("click", () => document.getElementById("file-input").click());
+    dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+    dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+    dz.addEventListener("drop", e => { e.preventDefault(); dz.classList.remove("dragover"); handleFiles(e.dataTransfer.files); });
+    document.getElementById("file-input").addEventListener("change", e => handleFiles(e.target.files));
+    document.getElementById("filter-input").addEventListener("input", render);
+    document.getElementById("binary-path").addEventListener("input", render);
+    document.getElementById("trace-slider").addEventListener("input", render);
+    document.getElementById("load-sample-btn").addEventListener("click", () => {
+      state.runs.push(sampleAbort);
+      render();
+    });
+    document.getElementById("copy-replay-btn").addEventListener("click", async () => {
+      const text = document.getElementById("replay-cmd").textContent;
+      await navigator.clipboard.writeText(text);
+      M.toast({ html: "Replay command copied" });
+    });
+  </script>
+</body>
+</html>
