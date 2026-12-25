@@ -1,0 +1,7 @@
+# Build artifacts (compiled binary + test scratch dir)
+/build/
+
+# Local scratch files
+*.huf
+*.out
+sample.txt
