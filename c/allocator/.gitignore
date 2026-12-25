@@ -1,0 +1,6 @@
+# Build artifacts (objects + binaries + sanitizer variants)
+build/
+
+# Scratch outputs
+*.out
+allocator
