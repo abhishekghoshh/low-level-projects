@@ -1,0 +1,8 @@
+# Cargo build artifacts
+/target
+
+# Runtime state + local scratch files (mirrors the C .gitignore)
+todos.db
+*.log
+*.huf
+*.out

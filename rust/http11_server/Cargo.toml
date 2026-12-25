@@ -1,0 +1,29 @@
+[package]
+name = "http11_server"
+version = "1.0.0"
+edition = "2024"
+description = "HTTP/1.1 REST todo server (from-scratch Rust port of the C server; raw libc syscalls, hand-rolled HTTP, thread-per-connection)"
+license = "MIT"
+
+# Library target (mirrors the C LIB_OBJS-except-main split: everything
+# except src/main.c wiring is testable through the library).
+[lib]
+name = "http11_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "server"
+path = "src/main.rs"
+
+# Deliberately minimal, hand-rolled-first dependency set: SQLite via
+# rusqlite's bundled C amalgamation, JSON via serde_json, and libc for
+# every socket/signal syscall. No web framework, no async runtime, and
+# no development dependencies.
+[dependencies]
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+libc = "0.2"
+
+[profile.release]
+lto = "thin"

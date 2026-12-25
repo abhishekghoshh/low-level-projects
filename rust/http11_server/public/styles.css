@@ -1,0 +1,114 @@
+/* http11_server — Materialize theme tweaks (layout via Materialize grid). */
+body { background: #f5f6f8; }
+.container { max-width: 960px; }
+.done-title { text-decoration: line-through; opacity: 0.65; }
+.meta { font-size: 0.85rem; color: #546e7a; margin: 0.25rem 0 0 2rem; }
+/* Todo row actions (edit/delete icons).
+ * Materialize's .secondary-content is absolutely positioned top-right;
+ * overriding it to float made the icons sit on shifting baselines.
+ * Pin a flex row instead: top-right, vertically centered per row,
+ * icons on one baseline with a fixed gap and comfortable tap targets.
+ * The <li> is the containing block (Materialize sets it relative). */
+.collection-item { position: relative; padding-right: 6.5rem; }
+.item-actions {
+  position: absolute;
+  top: 50%;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 0;
+  white-space: nowrap;
+}
+.item-actions .action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  line-height: 1;
+}
+.item-actions .action-icon:hover { background: rgba(0, 0, 0, 0.06); }
+.item-actions .material-icons { font-size: 1.25rem; line-height: 1; vertical-align: middle; }
+.pagination li.active { background-color: #009688; }
+
+/* Drag & drop cards.
+ * Cards are draggable anywhere except on interactive controls
+ * (checkbox/links keep normal cursor + clicks). The dragged card
+ * dims; the hovered section list highlights its drop zone. */
+.draggable-card { cursor: grab; }
+.draggable-card:active { cursor: grabbing; }
+.draggable-card input[type="checkbox"],
+.draggable-card a { cursor: pointer; }
+.draggable-card.dragging { opacity: 0.45; }
+.collection.drag-over {
+  outline: 2px dashed #26a69a;
+  outline-offset: -4px;
+  background: rgba(38, 166, 154, 0.06);
+  min-height: 3rem;
+}
+
+/*
+ * Due-date fields (create form + edit modal).
+ *
+ * Materialize floats <label> over the input; inside a narrow m2 column
+ * that overlays the datetime-local value ("Due (optional)" on top of
+ * "mm/dd/yyyy, --:--"). Float is disabled here: the label stacks above
+ * the input (static, full width) so text can never overlap the value.
+ * The picker gets Materialize's standard input chrome (border-bottom)
+ * so it still looks native outside .input-field containers.
+ */
+.due-field-label {
+  position: static;
+  display: block;
+  font-size: 0.8rem;
+  color: #26a69a;
+  margin-bottom: 0.25rem;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.due-input {
+  width: 100%;
+  height: 3rem;
+  margin: 0 0 0.5rem 0;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid #9e9e9e;
+  border-radius: 0;
+  outline: none;
+  background: transparent;
+  color: #000;
+  font-size: 1rem;
+}
+.due-input:focus { border-bottom: 1px solid #26a69a; box-shadow: 0 1px 0 0 #26a69a; }
+
+/*
+ * Priority color coding (Low=green, Medium=amber, High=red).
+ * Applied three ways so priority reads at a glance:
+ *  1. Card tint + thick left bar (priority-low/medium/high on <li>).
+ *  2. Priority chip (Materialize color classes from prioColor()).
+ *  3. Select underline/text tint (prio-low/medium/high on <select>,
+ *     toggled live from app.js as the user changes the dropdown).
+ * Completed cards keep their tint but dim (see .prio-done).
+ */
+.priority-low { border-left: 6px solid #4caf50; background: #e8f5e9; }
+.priority-medium { border-left: 6px solid #ff9800; background: #fff3e0; }
+.priority-high { border-left: 6px solid #f44336; background: #ffebee; }
+.collection-item.prio-done { opacity: 0.75; }
+.collection-item.prio-done .done-title { color: #616161; }
+
+select.prio-low { border-bottom: 2px solid #4caf50; color: #2e7d32; font-weight: 600; }
+select.prio-medium { border-bottom: 2px solid #ff9800; color: #e65100; font-weight: 600; }
+select.prio-high { border-bottom: 2px solid #f44336; color: #c62828; font-weight: 600; }
+
+/* Large description textboxes (create + edit forms). */
+textarea.materialize-textarea {
+  min-height: 6rem;
+  padding: 0.5rem 0.25rem;
+  line-height: 1.45;
+}
+
+/* Rendered description on cards: keep the user's line breaks. */
+.todo-desc { white-space: pre-wrap; word-break: break-word; }
