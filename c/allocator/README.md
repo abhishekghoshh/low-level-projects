@@ -13,3 +13,4 @@
 - [8. Memory & performance diagnostics (ASan/UBSan, TSan, Valgrind, perf)](docs/08-memory-and-performance-diagnostics.md)
 - [9. Contributing — how to get started](docs/09-contributing.md)
 - [10. Known issues](docs/10-known-issues.md)
+- [11. Features](docs/11-features.md)
