@@ -1,0 +1,33 @@
+name: ci 
+on:
+  push:
+    branches:
+      - master 
+      - main
+    paths:
+      - 'docs/**'
+      - 'c/**/docs/**'
+      - 'golang/**/docs/**'
+      - 'rust/**/docs/**'
+      - '.github/workflows/ci.yml'
+      - 'scripts/sync_docs.sh'
+      - mkdocs.yml
+      - requirements.txt
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v6
+        with:
+          key: ${{ github.ref }}
+          path: .cache
+      - run: sudo apt-get update && sudo apt-get install -y libxml2-dev libxslt1-dev libjpeg-dev zlib1g-dev
+      - run: pip install -r requirements.txt
+      - run: ./scripts/sync_docs.sh
+      - run: mkdocs gh-deploy --force
