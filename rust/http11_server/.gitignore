@@ -6,3 +6,6 @@ todos.db
 *.log
 *.huf
 *.out
+
+# Runtime pid files
+pid.txt
