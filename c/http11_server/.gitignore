@@ -1,9 +1,9 @@
 # Build artifacts (objects + binaries + test scratch dir)
 /build/
-server
-server_san
-server_vg
-server_perf
+/server
+/server_san
+/server_vg
+/server_perf
 
 # Runtime state + local scratch files
 todos.db

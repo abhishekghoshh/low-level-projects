@@ -1,6 +1,6 @@
 # Build artifacts (binary + test scratch dir)
 build/
-server
+/server  # built binary at project root only (bare 'server' also matched cmd/server/ and internal/server/ — the dirs holding main.go + interceptors)
 
 # Runtime state + local scratch files
 todos.db

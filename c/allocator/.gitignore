@@ -3,4 +3,4 @@ build/
 
 # Scratch outputs
 *.out
-allocator
+/allocator  # built binary at project root only (bare 'allocator' also matched any dir named allocator)
