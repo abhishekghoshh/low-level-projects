@@ -1,0 +1,187 @@
+site_name: Low-Level Projects
+site_url: https://abhishekghoshh.github.io/low-level-projects/
+repo_url: https://github.com/abhishekghoshh/low-level-projects
+repo_name: GitHub
+edit_uri: edit/main/docs/
+docs_dir: docs
+
+nav:
+  - Home: index.md
+
+  - C:
+    - allocator:
+      - "Architecture": c-allocator/00-architecture.md
+      - "Theory: memory concepts behind the allocator": c-allocator/01-theory.md
+      - "Allocator design: arena + thread-local free-list heap": c-allocator/02-design.md
+      - "Algorithm walkthrough": c-allocator/03-algorithm-walkthrough.md
+      - "Function reference": c-allocator/04-function-reference.md
+      - "Compilation & execution": c-allocator/05-compilation-and-execution.md
+      - "Example commands & usage": c-allocator/06-example-commands.md
+      - "Test cases & verification": c-allocator/07-test-cases-and-verification.md
+      - "Memory & performance diagnostics": c-allocator/08-memory-and-performance-diagnostics.md
+      - "Contributing — how to get started": c-allocator/09-contributing.md
+      - "Known issues": c-allocator/10-known-issues.md
+    - HTTP/1.1 Server:
+      - "Architecture": c-http11_server/00-architecture.md
+      - "Architecture & Request Lifecycle": c-http11_server/01-architecture-and-lifecycle.md
+      - "Algorithm Walkthrough": c-http11_server/02-algorithm-walkthrough.md
+      - "Function Reference": c-http11_server/03-function-reference.md
+      - "Compilation & Execution Instructions": c-http11_server/04-compilation-and-execution.md
+      - "Example Commands & API": c-http11_server/05-example-commands-and-api.md
+      - "Test Cases & Verification Script": c-http11_server/06-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics": c-http11_server/07-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": c-http11_server/08-contributing.md
+      - "Known Issues": c-http11_server/09-known-issues.md
+      - "Features": c-http11_server/10-features.md
+    - HuffZip:
+      - "Architecture": c-huffzip/00-architecture.md
+      - "Theory — What Huffman Coding Is, Why We Need It, and How It Works": c-huffzip/01-theory.md
+      - "Compressed Binary File Format (`.huf`)": c-huffzip/02-file-format.md
+      - "Algorithm Walkthrough": c-huffzip/03-algorithm-walkthrough.md
+      - "Function Reference": c-huffzip/04-function-reference.md
+      - "Compilation & Execution Instructions": c-huffzip/05-compilation-and-execution.md
+      - "Example Commands": c-huffzip/06-example-commands.md
+      - "Test Cases & Verification Script": c-huffzip/07-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics (ASan/UBSan, Valgrind, perf)": c-huffzip/08-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": c-huffzip/09-contributing.md
+      - "Known Issues": c-huffzip/10-known-issues.md
+    - miniredis:
+      - "Architecture — a contributor's handbook": c-miniredis/00-architecture.md
+      - "Server Lifecycle & Event Loop": c-miniredis/01-server-lifecycle-and-event-loop.md
+      - "RESP Protocol (RESP2/RESP3)": c-miniredis/02-resp-protocol.md
+      - "Commands & Data Structures": c-miniredis/03-commands-and-data-structures.md
+      - "Memory, Eviction & Expiry": c-miniredis/04-memory-eviction-and-expiry.md
+      - "Persistence: RDB & AOF": c-miniredis/05-persistence-rdb-aof.md
+      - "HTTP API & Web UI": c-miniredis/06-http-api-and-web-ui.md
+      - "Build, Configuration & Execution": c-miniredis/07-build-configuration-and-execution.md
+      - "Testing": c-miniredis/08-testing.md
+      - "Known Issues & Limitations": c-miniredis/09-known-issues.md
+      - "miniredis Features": c-miniredis/10-features.md
+
+  - Go:
+    - HTTP/1.1 Server:
+      - "Architecture": golang-http11_server/00-architecture.md
+      - "Architecture & Request Lifecycle": golang-http11_server/01-architecture-and-lifecycle.md
+      - "Algorithm Walkthrough": golang-http11_server/02-algorithm-walkthrough.md
+      - "Function Reference": golang-http11_server/03-function-reference.md
+      - "Compilation & Execution Instructions": golang-http11_server/04-compilation-and-execution.md
+      - "Example Commands & API": golang-http11_server/05-example-commands-and-api.md
+      - "Test Cases & Verification Script": golang-http11_server/06-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics": golang-http11_server/07-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": golang-http11_server/08-contributing.md
+      - "Known Issues": golang-http11_server/09-known-issues.md
+      - "Unix Syscalls & Design Decisions": golang-http11_server/10-syscalls-and-design-decisions.md
+      - "Features": golang-http11_server/11-features.md
+    - HuffZip:
+      - "Architecture": golang-huffzip/00-architecture.md
+      - "Theory — What Huffman Coding Is, Why We Need It, and How It Works": golang-huffzip/01-theory.md
+      - "Compressed Binary File Format (`.huf`)": golang-huffzip/02-file-format.md
+      - "Algorithm Walkthrough": golang-huffzip/03-algorithm-walkthrough.md
+      - "Function Reference": golang-huffzip/04-function-reference.md
+      - "Compilation & Execution Instructions": golang-huffzip/05-compilation-and-execution.md
+      - "Example Commands": golang-huffzip/06-example-commands.md
+      - "Test Cases & Verification Script": golang-huffzip/07-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics (Race Detector, pprof, Valgrind/perf)": golang-huffzip/08-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": golang-huffzip/09-contributing.md
+      - "Known Issues": golang-huffzip/10-known-issues.md
+
+  - Rust:
+    - HTTP/1.1 Server:
+      - "Architecture": rust-http11_server/00-architecture.md
+      - "Architecture & Request Lifecycle": rust-http11_server/01-architecture-and-lifecycle.md
+      - "Algorithm Walkthrough": rust-http11_server/02-algorithm-walkthrough.md
+      - "Function Reference": rust-http11_server/03-function-reference.md
+      - "Compilation & Execution Instructions": rust-http11_server/04-compilation-and-execution.md
+      - "Example Commands & API": rust-http11_server/05-example-commands-and-api.md
+      - "Test Cases & Verification Script": rust-http11_server/06-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics": rust-http11_server/07-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": rust-http11_server/08-contributing.md
+      - "Known Issues & Deviations from the C Server": rust-http11_server/09-known-issues.md
+      - "Features": rust-http11_server/10-features.md
+    - HuffZip:
+      - "Architecture": rust-huffzip/00-architecture.md
+      - "Theory — What Huffman Coding Is, Why We Need It, and How It Works": rust-huffzip/01-theory.md
+      - "Compressed Binary File Format (`.huf`)": rust-huffzip/02-file-format.md
+      - "Algorithm Walkthrough": rust-huffzip/03-algorithm-walkthrough.md
+      - "Function Reference": rust-huffzip/04-function-reference.md
+      - "Compilation & Execution Instructions": rust-huffzip/05-compilation-and-execution.md
+      - "Example Commands": rust-huffzip/06-example-commands.md
+      - "Test Cases & Verification Script": rust-huffzip/07-test-cases-and-verification.md
+      - "Memory & Performance Diagnostics (builds, profilers, leak checks)": rust-huffzip/08-memory-and-performance-diagnostics.md
+      - "Contributing — How to Get Started": rust-huffzip/09-contributing.md
+      - "Known Issues": rust-huffzip/10-known-issues.md
+theme:
+  name: material
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.tabs.sticky
+    - navigation.top
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.expand
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.share
+    - search.highlight
+    - content.tabs.link
+    - content.code.annotate
+    - content.code.copy
+    - content.action.edit
+    - content.action.view
+  language: en
+  palette:
+    - scheme: default
+      toggle:
+        icon: material/toggle-switch-off-outline
+        name: Switch to dark mode
+      primary: teal
+      accent: purple
+    - scheme: slate
+      toggle:
+        icon: material/toggle-switch
+        name: Switch to light mode
+      primary: teal
+      accent: lime
+
+plugins:
+  - social
+  - search
+  - mkdocs-pdf
+  - mermaid2
+
+extra:
+  social:
+    - icon: fontawesome/brands/github-alt
+      link: https://github.com/abhishekghoshh
+    - icon: fontawesome/brands/twitter
+      link: https://x.com/abhishek_ghoshh
+    - icon: fontawesome/brands/linkedin
+      link: https://www.linkedin.com/in/abhishek-ghosh-220679132/
+markdown_extensions:
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - admonition
+  - pymdownx.arithmatex:
+      generic: true
+  - footnotes
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+          - name: mermaid
+            class: mermaid
+            format: !!python/name:mermaid2.fence_mermaid_custom
+  - pymdownx.mark
+  - attr_list
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+
+copyright: |
+  &copy; 2025 <a href="https://github.com/abhishekghoshh"  target="_blank" rel="noopener">Abhishek Ghosh</a>

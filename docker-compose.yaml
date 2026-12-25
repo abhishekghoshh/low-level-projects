@@ -1,0 +1,14 @@
+version: '3'
+
+services:
+  low-level-projects:
+    container_name: low-level-projects
+    image: abhishek1009/low-level-projects:slim
+    build:
+      context: .  # Set the build context to the docs directory
+      dockerfile: Dockerfile.docs  # Specify the Dockerfile to use
+    ports:
+      - "8000:8000"
+    # volume mount so that it will get the local changes automatically
+    volumes:
+      - ./:/home/abhishek/workspace/low-level-projects  # Mounts the local docs directory to /docs in the container
