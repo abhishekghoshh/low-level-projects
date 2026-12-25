@@ -1,0 +1,8 @@
+# Build artifacts (binary + test scratch dir)
+build/
+server
+
+# Runtime state + local scratch files
+todos.db
+*.log
+*.out

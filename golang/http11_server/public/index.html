@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>C REST TODO — Materialize</title>
+  <!-- Materialize CSS (1.0.0) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css" />
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="teal darken-2">
+    <div class="nav-wrapper container">
+      <a href="#" class="brand-logo">TODO Manager</a>
+      <ul class="right hide-on-med-and-down">
+        <li><a href="#inprogress-section">In Progress</a></li>
+        <li><a href="#completed-section">Completed</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- Create -->
+    <div class="card">
+      <div class="card-content">
+        <span class="card-title">New Todo</span>
+        <form id="todo-form" class="row">
+          <div class="input-field col s12 m4">
+            <input id="title" type="text" placeholder="Title" required />
+            <label for="title">Title *</label>
+          </div>
+          <div class="input-field col s12 m4">
+            <textarea id="description" class="materialize-textarea" rows="4" placeholder="Description (long notes welcome)"></textarea>
+            <label for="description">Description</label>
+          </div>
+          <div class="input-field col s6 m2">
+            <select id="priority">
+              <option value="1">Low</option>
+              <option value="2" selected>Medium</option>
+              <option value="3">High</option>
+            </select>
+            <label>Priority</label>
+          </div>
+          <div class="col s6 m3">
+            <label for="due_at" class="due-field-label">Due (optional)</label>
+            <input id="due_at" type="datetime-local" class="due-input" />
+          </div>
+          <div class="col s12">
+            <button class="btn waves-effect waves-light teal" type="submit">
+              Add TODO <i class="material-icons right">add</i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Search (client-side filter over loaded results + server query) -->
+    <div class="card">
+      <div class="card-content">
+        <span class="card-title">Search</span>
+        <div class="input-field">
+          <i class="material-icons prefix">search</i>
+          <input id="search" type="search" placeholder="Filter by title/description…" />
+          <label for="search">Search todos</label>
+        </div>
+        <p class="grey-text" id="search-hint">
+          Typing filters instantly on this page and also queries the server (?search=).
+        </p>
+      </div>
+    </div>
+
+    <!-- In Progress -->
+    <section id="inprogress-section">
+      <h5>In Progress <span id="inprogress-count" class="badge teal white-text"></span></h5>
+      <ul id="inprogress-list" class="collection"></ul>
+      <p id="inprogress-empty" class="grey-text">Nothing in progress. Add one above!</p>
+    </section>
+
+    <!-- Completed -->
+    <section id="completed-section">
+      <h5>Completed <span id="completed-count" class="badge green white-text"></span></h5>
+      <ul id="completed-list" class="collection"></ul>
+      <p id="completed-empty" class="grey-text">No completed todos yet.</p>
+    </section>
+
+    <!-- Pagination (shared: paginates the server query) -->
+    <ul class="pagination center" id="pagination"></ul>
+  </main>
+
+  <!-- Edit modal -->
+  <div id="edit-modal" class="modal">
+    <div class="modal-content">
+      <h4>Edit Todo</h4>
+      <form id="edit-form">
+        <input type="hidden" id="edit-id" />
+        <div class="input-field">
+          <input id="edit-title" type="text" required />
+          <label for="edit-title">Title *</label>
+        </div>
+        <div class="input-field">
+          <textarea id="edit-description" class="materialize-textarea" rows="5" placeholder="Description (long notes welcome)"></textarea>
+          <label for="edit-description">Description</label>
+        </div>
+        <div class="input-field">
+          <select id="edit-priority">
+            <option value="1">Low</option>
+            <option value="2">Medium</option>
+            <option value="3">High</option>
+          </select>
+          <label>Priority</label>
+        </div>
+        <div>
+          <label for="edit-due" class="due-field-label">Due (optional, blank = N/A)</label>
+          <input id="edit-due" type="datetime-local" class="due-input" />
+        </div>
+        <label>
+          <input type="checkbox" id="edit-done" />
+          <span>Completed</span>
+        </label>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <a href="#!" class="modal-close waves-effect waves-green btn-flat">Cancel</a>
+      <button id="edit-save" class="btn waves-effect waves-light teal" type="submit" form="edit-form">
+        Save <i class="material-icons right">save</i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Materialize JS (1.0.0) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
