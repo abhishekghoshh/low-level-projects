@@ -1,0 +1,27 @@
+[package]
+name = "huffzip"
+version = "1.0.0"
+edition = "2024"
+description = "Lossless Huffman compressor/decompressor with SHA-256 verification (byte-compatible with the C huffzip HUF1/HUF2 formats; engines v1/v2/v3)"
+license = "MIT"
+readme = "README.md"
+
+# Compile-time codec-engine plug in/out, mirroring C's -DENABLE_ENGINE_VN=0.
+# At least one engine feature must remain enabled; the default engine then
+# falls back to the newest remaining registered engine (v3 > v2 > v1).
+# Feature flags never add dependencies: the sole dependency stays `sha2`.
+#
+#   cargo build --release                                        # v1+v2+v3
+#   cargo build --release --no-default-features --features v3    # v3 only
+#   cargo build --release --no-default-features --features v1,v2 # HUF1 only
+[features]
+default = ["v1", "v2", "v3"]
+v1 = []
+v2 = []
+v3 = []
+
+[dependencies]
+sha2 = "0.10"
+
+[profile.release]
+lto = true
