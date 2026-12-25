@@ -1,0 +1,2128 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="https://abhishekghoshh.github.io/low-level-projects/golang-http11_server/10-syscalls-and-design-decisions/" rel="canonical"/>
+<link href="../09-known-issues/" rel="prev"/>
+<link href="../11-features/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.5.50" name="generator"/>
+<title>Unix Syscalls &amp; Design Decisions - Low-Level Projects</title>
+<link href="../../assets/stylesheets/main.a40c8224.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.06af60db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<meta content="website" property="og:type"/>
+<meta content="Unix Syscalls &amp; Design Decisions - Low-Level Projects" property="og:title"/>
+<meta content="None" property="og:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/golang-http11_server/10-syscalls-and-design-decisions.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/golang-http11_server/10-syscalls-and-design-decisions/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Unix Syscalls &amp; Design Decisions - Low-Level Projects" name="twitter:title"/>
+<meta content="None" name="twitter:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/golang-http11_server/10-syscalls-and-design-decisions.png" name="twitter:image"/>
+</head>
+<body data-md-color-accent="purple" data-md-color-primary="teal" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#10-unix-syscalls-design-decisions">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="Low-Level Projects" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Low-Level Projects
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Unix Syscalls &amp; Design Decisions
+            
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="Switch to dark mode" class="md-option" data-md-color-accent="purple" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="Switch to dark mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"></path></svg>
+</label>
+<input aria-label="Switch to light mode" class="md-option" data-md-color-accent="lime" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="Switch to light mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<a aria-label="Share" class="md-search__icon md-icon" data-clipboard="" data-clipboard-text="" data-md-component="search-share" href="javascript:void(0)" tabindex="-1" title="Share">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+</nav>
+<nav aria-label="Tabs" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+        
+  
+    
+  
+  Home
+
+      </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../c-allocator/00-architecture/">
+          
+  
+    
+  
+  C
+
+        </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../00-architecture/">
+          
+  
+    
+  
+  Go
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../rust-http11_server/00-architecture/">
+          
+  
+    
+  
+  Rust
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Low-Level Projects" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Low-Level Projects
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+    Home
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+<span class="md-ellipsis">
+    C
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+            C
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+<span class="md-ellipsis">
+    allocator
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_1">
+<span class="md-nav__icon md-icon"></span>
+            allocator
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/01-theory/">
+<span class="md-ellipsis">
+    Theory: memory concepts behind the allocator
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/02-design/">
+<span class="md-ellipsis">
+    Allocator design: arena + thread-local free-list heap
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/04-function-reference/">
+<span class="md-ellipsis">
+    Function reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/06-example-commands/">
+<span class="md-ellipsis">
+    Example commands &amp; usage
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test cases &amp; verification
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; performance diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — how to get started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/10-known-issues/">
+<span class="md-ellipsis">
+    Known issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_3_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+<span class="md-ellipsis">
+    miniredis
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_4_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+            miniredis
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/00-architecture/">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/01-server-lifecycle-and-event-loop/">
+<span class="md-ellipsis">
+    Server Lifecycle &amp; Event Loop
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/02-resp-protocol/">
+<span class="md-ellipsis">
+    RESP Protocol (RESP2/RESP3)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/03-commands-and-data-structures/">
+<span class="md-ellipsis">
+    Commands &amp; Data Structures
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/04-memory-eviction-and-expiry/">
+<span class="md-ellipsis">
+    Memory, Eviction &amp; Expiry
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/05-persistence-rdb-aof/">
+<span class="md-ellipsis">
+    Persistence: RDB &amp; AOF
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/06-http-api-and-web-ui/">
+<span class="md-ellipsis">
+    HTTP API &amp; Web UI
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/07-build-configuration-and-execution/">
+<span class="md-ellipsis">
+    Build, Configuration &amp; Execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/08-testing/">
+<span class="md-ellipsis">
+    Testing
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/10-features/">
+<span class="md-ellipsis">
+    miniredis Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+<span class="md-ellipsis">
+    raft
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_5_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+            raft
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/01-theory/">
+<span class="md-ellipsis">
+    Theory: What Raft Is, Why It's Needed, Log Matching &amp; Leader Completeness
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/02-data-structures/">
+<span class="md-ellipsis">
+    Internal Data Structures &amp; Invariants
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/03-protocol-walkthrough/">
+<span class="md-ellipsis">
+    Protocol Walkthrough: Election, Replication, Snapshots, Membership
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference (every public &amp; internal function)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands &amp; Integration Guide
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+<span class="md-ellipsis">
+    Go
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+            Go
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_3_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_3_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#101-the-kernel-boundary-what-golangorgxsysunix-is-and-is-not">
+<span class="md-ellipsis">
+      10.1 The kernel boundary: what golang.org/x/sys/unix is (and is not)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#102-complete-syscall-inventory">
+<span class="md-ellipsis">
+      10.2 Complete syscall inventory
+    </span>
+</a>
+<nav aria-label="10.2 Complete syscall inventory" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#server-side-production">
+<span class="md-ellipsis">
+      Server-side (production)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#test-side-only-never-in-the-shipped-binary">
+<span class="md-ellipsis">
+      Test-side only (never in the shipped binary)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#runtime-syscalls-you-do-not-see-in-the-code">
+<span class="md-ellipsis">
+      Runtime syscalls you do not see in the code
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#103-call-by-call-semantics-errors-and-project-decisions">
+<span class="md-ellipsis">
+      10.3 Call-by-call: semantics, errors, and project decisions
+    </span>
+</a>
+<nav aria-label="10.3 Call-by-call: semantics, errors, and project decisions" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1031-socketaf_inet-sock_stream-0-socket">
+<span class="md-ellipsis">
+      10.3.1 socket(AF_INET, SOCK_STREAM, 0) — Socket()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1032-setsockoptso_reuseaddr-setreuseaddr">
+<span class="md-ellipsis">
+      10.3.2 setsockopt(SO_REUSEADDR) — SetReuseAddr()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1033-bind0000port-bind-inet4-anyipv4">
+<span class="md-ellipsis">
+      10.3.3 bind(0.0.0.0:port) — Bind() + Inet4() + AnyIPv4
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1034-listenbacklog-listen">
+<span class="md-ellipsis">
+      10.3.4 listen(backlog) — Listen()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1035-getsockname-portof-and-the-bound-cache">
+<span class="md-ellipsis">
+      10.3.5 getsockname — PortOf() and the bound cache
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1036-accept-accept-and-the-loop-in-run">
+<span class="md-ellipsis">
+      10.3.6 accept — Accept() and the loop in Run()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1037-setsockoptso_rcvtimeoso_sndtimeo-setclienttimeouts">
+<span class="md-ellipsis">
+      10.3.7 setsockopt(SO_RCVTIMEO/SO_SNDTIMEO) — SetClientTimeouts()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1038-getpeername-peerip">
+<span class="md-ellipsis">
+      10.3.8 getpeername — PeerIP()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1039-readwrite-as-recvsend-recvfd-sendfd">
+<span class="md-ellipsis">
+      10.3.9 read/write as recv/send — recvFd() / sendFd()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#10310-shutdown-the-three-flavors-stop-uses">
+<span class="md-ellipsis">
+      10.3.10 shutdown — the three flavors Stop() uses
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#10311-close-ownership-discipline">
+<span class="md-ellipsis">
+      10.3.11 close — ownership discipline
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#104-hand-rolled-replacements-for-what-net-would-have-done">
+<span class="md-ellipsis">
+      10.4 Hand-rolled replacements for what net would have done
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#105-io-loop-design-readline-recvexact-sendall">
+<span class="md-ellipsis">
+      10.5 I/O loop design: ReadLine, RecvExact, SendAll
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#106-concurrency-lifecycle-design">
+<span class="md-ellipsis">
+      10.6 Concurrency &amp; lifecycle design
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#107-the-macos-accept-wakeup-problem-and-the-self-connect-solution">
+<span class="md-ellipsis">
+      10.7 The macOS accept-wakeup problem and the self-connect solution
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#108-protocol-parser-decisions-c-parity-stated-once">
+<span class="md-ellipsis">
+      10.8 Protocol &amp; parser decisions (C parity, stated once)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#109-rejected-alternatives-with-reasons">
+<span class="md-ellipsis">
+      10.9 Rejected alternatives (with reasons)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1010-reading-the-code-in-syscall-order">
+<span class="md-ellipsis">
+      10.10 Reading the code in syscall order
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (Race Detector, pprof, Valgrind/perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-ellipsis">
+    Rust
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            Rust
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Deviations from the C Server
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (builds, profilers, leak checks)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#101-the-kernel-boundary-what-golangorgxsysunix-is-and-is-not">
+<span class="md-ellipsis">
+      10.1 The kernel boundary: what golang.org/x/sys/unix is (and is not)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#102-complete-syscall-inventory">
+<span class="md-ellipsis">
+      10.2 Complete syscall inventory
+    </span>
+</a>
+<nav aria-label="10.2 Complete syscall inventory" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#server-side-production">
+<span class="md-ellipsis">
+      Server-side (production)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#test-side-only-never-in-the-shipped-binary">
+<span class="md-ellipsis">
+      Test-side only (never in the shipped binary)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#runtime-syscalls-you-do-not-see-in-the-code">
+<span class="md-ellipsis">
+      Runtime syscalls you do not see in the code
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#103-call-by-call-semantics-errors-and-project-decisions">
+<span class="md-ellipsis">
+      10.3 Call-by-call: semantics, errors, and project decisions
+    </span>
+</a>
+<nav aria-label="10.3 Call-by-call: semantics, errors, and project decisions" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1031-socketaf_inet-sock_stream-0-socket">
+<span class="md-ellipsis">
+      10.3.1 socket(AF_INET, SOCK_STREAM, 0) — Socket()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1032-setsockoptso_reuseaddr-setreuseaddr">
+<span class="md-ellipsis">
+      10.3.2 setsockopt(SO_REUSEADDR) — SetReuseAddr()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1033-bind0000port-bind-inet4-anyipv4">
+<span class="md-ellipsis">
+      10.3.3 bind(0.0.0.0:port) — Bind() + Inet4() + AnyIPv4
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1034-listenbacklog-listen">
+<span class="md-ellipsis">
+      10.3.4 listen(backlog) — Listen()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1035-getsockname-portof-and-the-bound-cache">
+<span class="md-ellipsis">
+      10.3.5 getsockname — PortOf() and the bound cache
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1036-accept-accept-and-the-loop-in-run">
+<span class="md-ellipsis">
+      10.3.6 accept — Accept() and the loop in Run()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1037-setsockoptso_rcvtimeoso_sndtimeo-setclienttimeouts">
+<span class="md-ellipsis">
+      10.3.7 setsockopt(SO_RCVTIMEO/SO_SNDTIMEO) — SetClientTimeouts()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1038-getpeername-peerip">
+<span class="md-ellipsis">
+      10.3.8 getpeername — PeerIP()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1039-readwrite-as-recvsend-recvfd-sendfd">
+<span class="md-ellipsis">
+      10.3.9 read/write as recv/send — recvFd() / sendFd()
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#10310-shutdown-the-three-flavors-stop-uses">
+<span class="md-ellipsis">
+      10.3.10 shutdown — the three flavors Stop() uses
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#10311-close-ownership-discipline">
+<span class="md-ellipsis">
+      10.3.11 close — ownership discipline
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#104-hand-rolled-replacements-for-what-net-would-have-done">
+<span class="md-ellipsis">
+      10.4 Hand-rolled replacements for what net would have done
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#105-io-loop-design-readline-recvexact-sendall">
+<span class="md-ellipsis">
+      10.5 I/O loop design: ReadLine, RecvExact, SendAll
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#106-concurrency-lifecycle-design">
+<span class="md-ellipsis">
+      10.6 Concurrency &amp; lifecycle design
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#107-the-macos-accept-wakeup-problem-and-the-self-connect-solution">
+<span class="md-ellipsis">
+      10.7 The macOS accept-wakeup problem and the self-connect solution
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#108-protocol-parser-decisions-c-parity-stated-once">
+<span class="md-ellipsis">
+      10.8 Protocol &amp; parser decisions (C parity, stated once)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#109-rejected-alternatives-with-reasons">
+<span class="md-ellipsis">
+      10.9 Rejected alternatives (with reasons)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1010-reading-the-code-in-syscall-order">
+<span class="md-ellipsis">
+      10.10 Reading the code in syscall order
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/edit/main/docs/golang-http11_server/10-syscalls-and-design-decisions.md" title="Edit this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+</a>
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/raw/main/docs/golang-http11_server/10-syscalls-and-design-decisions.md" title="View source of this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+</a>
+<div><h1 id="10-unix-syscalls-design-decisions">10. Unix Syscalls &amp; Design Decisions</h1>
+<p><a href="../README.md">← Back to README</a></p>
+<p>This document is the complete, code-grounded inventory of <strong>how this server talks to the operating system</strong> and <strong>why it is shaped the way it is</strong>. Nothing here is aspirational: every syscall listed is one the code actually makes, and §10.9 records the decisions that were <em>considered and rejected</em> alongside the ones taken. It is the companion to §1 (architecture/lifecycle) and §2 (algorithm walkthrough): §1 shows the layering, §2 walks one request, this file explains the kernel boundary itself.</p>
+<blockquote>
+<p><strong>How to verify any claim in this file:</strong> grep the tree. <code>grep -rn 'unix\.' --include='*.go' .</code> returns every syscall call site (77 hits today, concentrated in <code>internal/core/socket.go</code> and <code>internal/core/server.go</code>; the rest are test helpers). If you add a syscall, add a row here.</p>
+</blockquote>
+<h2 id="101-the-kernel-boundary-what-golangorgxsysunix-is-and-is-not">10.1 The kernel boundary: what <code>golang.org/x/sys/unix</code> is (and is not)</h2>
+<p>All OS interaction in production code goes through <strong>one package</strong>, <code>golang.org/x/sys/unix</code> (direct dependency, <code>go.mod</code> requires <code>golang.org/x/sys v0.49.0</code>). That package is a <em>generated binding</em> to the BSD sockets / POSIX syscall surface of Unix-family kernels: each Go function is a thin wrapper around the corresponding kernel entry point, and its C-equivalent signature is spelled out below. The project deliberately never touches:</p>
+<ul>
+<li><strong><code>net</code> / <code>net/http</code></strong> — no <code>Listen</code>, <code>Dial</code>, <code>http.Server</code>, <code>ServeMux</code>, <code>httptest</code>, or <code>net.Conn</code> anywhere (production or tests). Proving this is a one-command grep — see §6.</li>
+<li><strong><code>os</code> sockets / <code>syscall</code> raw package</strong> — the <code>syscall</code> package's socket functions are deprecated and platform-incomplete; <code>x/sys/ unix</code> is the maintained replacement. (<code>syscall</code> <em>is</em> imported in <code>cmd/server/main.go</code>, but only for the two signal constants <code>SIGINT</code>/<code>SIGTERM</code> — no socket work.)</li>
+<li><strong>cgo or libc</strong> — no C compiler is involved at build time (<code>CGO_ENABLED=0</code>). The syscalls are issued by the Go runtime's assembly stubs directly into the kernel. The SQLite driver is pure Go (<code>modernc.org/sqlite</code>), so the <em>entire binary</em> is static and portable across Unix targets without a libc.</li>
+</ul>
+<p><strong>Consequences of this choice, accepted up front:</strong></p>
+<ol>
+<li><strong>Unix-only.</strong> The syscall surface (<code>AF_INET</code>, <code>SOCK_STREAM</code>, <code>sockaddr_in</code>, <code>timeval</code> …) exists on Linux, macOS, and the BSDs with identical semantics. Windows/Winsock is out of scope — the C original this ports is POSIX for the same reason. Deploying to Windows would mean writing a second, Winsock-backed <code>socket.go</code> behind a build tag (§9, §10.9-D13).</li>
+<li><strong>Manual fd ownership.</strong> The kernel hands back a bare <code>int</code> (<code>fd</code>). There is no <code>*os.File</code> RAII safety net — the code owns every <code>close</code> explicitly (§10.6).</li>
+<li><strong>Manual everything else the <code>net</code> package would do:</strong> byte-order/host-order conversion, dotted-quad formatting, port formatting, timeout encoding — each is a few lines of hand-written code in <code>socket.go</code> (§10.4). This is the point of the exercise.</li>
+</ol>
+<h2 id="102-complete-syscall-inventory">10.2 Complete syscall inventory</h2>
+<p>Every kernel entry point the production server (and, separately, the test clients) can invoke. "Where" gives the wrapping function; the C column names the call in <code>c/http11_server/src/core/http.c</code> this translates, so the two implementations can be diffed call-by-call.</p>
+<h3 id="server-side-production">Server-side (production)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Kernel syscall</th>
+<th>Go entry (<code>x/sys/unix</code>)</th>
+<th>Wrapper / call site</th>
+<th>C equivalent</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>socket(2)</code></td>
+<td><code>unix.Socket(AF_INET, SOCK_STREAM, 0)</code></td>
+<td><code>Socket()</code> — <code>socket.go:52</code></td>
+<td><code>socket(AF_INET, SOCK_STREAM, 0)</code> in <code>http_server_init</code></td>
+<td>Create the TCP listener fd (and, via <code>wakeAccept</code>, a one-shot client fd)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>setsockopt(2)</code> SO_REUSEADDR</td>
+<td><code>unix.SetsockoptInt(fd, SOL_SOCKET, SO_REUSEADDR, 1)</code></td>
+<td><code>SetReuseAddr()</code> — <code>socket.go:63</code></td>
+<td><code>setsockopt(..., SO_REUSEADDR, &amp;opt)</code></td>
+<td>Allow instant rebind after restart despite TIME_WAIT (else <code>EADDRINUSE</code>)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>bind(2)</code></td>
+<td><code>unix.Bind(fd, *SockaddrInet4)</code></td>
+<td><code>Bind()</code> — <code>socket.go:69</code>; address built by <code>Inet4(AnyIPv4, port)</code></td>
+<td><code>bind()</code> with <code>sockaddr_in{INADDR_ANY, htons(port)}</code></td>
+<td>Bind <code>0.0.0.0:&lt;port&gt;</code> (all interfaces). Port <code>0</code> → kernel picks an ephemeral port (tests)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>listen(2)</code></td>
+<td><code>unix.Listen(fd, backlog)</code></td>
+<td><code>Listen()</code> — <code>socket.go:74</code></td>
+<td><code>listen(fd, backlog)</code></td>
+<td>Mark passive; backlog 128 for the app (C <code>rest_app_init</code>), 64 default when <code>&lt;=0</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>getsockname(2)</code></td>
+<td><code>unix.Getsockname(fd)</code></td>
+<td><code>PortOf()</code> — <code>socket.go:262</code></td>
+<td><em>(C has no analog — it never binds port 0)</em></td>
+<td>Read back the kernel-assigned port after an ephemeral bind; cached atomically in <code>Server.bound</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>accept(2)</code></td>
+<td><code>unix.Accept(fd)</code></td>
+<td><code>Accept()</code> — <code>socket.go:84</code> (EINTR loop)</td>
+<td><code>accept(listen_fd, NULL, NULL)</code> in <code>http_server_run</code></td>
+<td>Dequeue one pending connection; returns the new client fd</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>setsockopt(2)</code> SO_RCVTIMEO</td>
+<td><code>unix.SetsockoptTimeval(fd, SOL_SOCKET, SO_RCVTIMEO, {5,0})</code></td>
+<td><code>SetClientTimeouts()</code> — <code>socket.go:230</code></td>
+<td><code>setsockopt(SO_RCVTIMEO)</code> 5s in <code>set_client_timeouts</code></td>
+<td>Idle keep-alive reads time out after 5s → goroutine exits (reaps dead-idle conns)</td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>setsockopt(2)</code> SO_SNDTIMEO</td>
+<td><code>unix.SetsockoptTimeval(fd, SOL_SOCKET, SO_SNDTIMEO, {10,0})</code></td>
+<td><code>SetClientTimeouts()</code> — <code>socket.go:232</code></td>
+<td><code>setsockopt(SO_SNDTIMEO)</code> 10s</td>
+<td>A stuck/slow peer cannot pin a goroutine past the shutdown budget</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>getpeername(2)</code></td>
+<td><code>unix.Getpeername(fd)</code></td>
+<td><code>PeerIP()</code> — <code>socket.go:248</code></td>
+<td><code>getpeername</code> + <code>inet_ntop</code> in <code>http_parse_request</code></td>
+<td>Fill <code>Request.ClientIP</code> for the access log (<code>[ip] METHOD …</code>)</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>read(2)</code> ≡ <code>recv(fd, buf, 0)</code></td>
+<td><code>unix.Read(fd, buf)</code></td>
+<td><code>recvFd()</code> — <code>socket.go:36</code>; looped by <code>ReadLine</code>/<code>RecvExact</code></td>
+<td><code>recv(fd, &amp;c, 1, 0)</code> in <code>read_line</code>; <code>recv</code> loop in <code>recv_exact</code></td>
+<td>All request input: byte-wise line reads + exact body reads (§10.5)</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>write(2)</code> ≡ <code>send(fd, data, 0)</code></td>
+<td><code>unix.Write(fd, data)</code></td>
+<td><code>sendFd()</code> — <code>socket.go:45</code>; looped by <code>SendAll</code></td>
+<td><code>send()</code> loop in <code>send_all</code></td>
+<td>All response output: headers, bodies, chunk frames</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>shutdown(2)</code> SHUT_RDWR (listener)</td>
+<td><code>unix.Shutdown(lfd, SHUT_RDWR)</code></td>
+<td><code>Server.Stop()</code> — <code>server.go:294</code></td>
+<td><code>shutdown(lfd, SHUT_RDWR)</code> in <code>http_server_stop</code> step 1</td>
+<td>Begin stop: refuse further accepts on Linux (§10.7)</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>shutdown(2)</code> SHUT_RD (clients)</td>
+<td><code>unix.Shutdown(fd, SHUT_RD)</code></td>
+<td><code>Server.Stop()</code> — <code>server.go:300</code></td>
+<td><code>shutdown(fd, SHUT_RD)</code> per tracked client</td>
+<td>Wake idle goroutines blocked in <code>recv</code> (returns EOF); in-flight writers keep their send side</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>shutdown(2)</code> SHUT_RDWR (stragglers)</td>
+<td><code>unix.Shutdown(fd, SHUT_RDWR)</code></td>
+<td><code>Server.Stop()</code> — <code>server.go:314</code></td>
+<td>force-close loop after the drain deadline</td>
+<td>Past the 5s budget: kill whatever is left, then join</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>connect(2)</code> (self-wakeup)</td>
+<td><code>unix.Connect(fd, Inet4(LoopbackIPv4, port))</code></td>
+<td><code>Server.wakeAccept()</code> — <code>server.go:346</code></td>
+<td><em>(no C analog — C has the same macOS hang; see §10.7)</em></td>
+<td>Self-connection that guarantees a blocked <code>accept()</code> returns on macOS/BSD</td>
+</tr>
+<tr>
+<td>16</td>
+<td><code>close(2)</code></td>
+<td><code>unix.Close(fd)</code></td>
+<td><code>untrack()</code> — <code>server.go:196</code>; error paths in <code>NewServer</code>; listener in <code>Stop</code></td>
+<td><code>close(fd)</code> / <code>close(client_fd)</code></td>
+<td>Release fds: client end-of-life, listener end-of-life, constructor cleanup</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Deliberately not used</strong> (each considered, each rejected — details in §10.9): <code>poll</code>/<code>select</code>/<code>epoll</code>/<code>kqueue</code> (blocking accept + threads are simpler and sufficient), <code>fcntl</code>/<code>O_NONBLOCK</code> (same reason), <code>MSG_PEEK</code>/<code>MSG_WAITALL</code> (byte-wise <code>recv(1)</code> makes them unnecessary), <code>sendfile</code> (static files are small; C reads them with <code>open</code>/<code>read</code> too), <code>SO_LINGER</code> (defaults match C and behave acceptably in tests), <code>TCP_NODELAY</code> (Nagle interacts fine with our send pattern; adds a knob nothing needs), IPv6/<code>AF_INET6</code> (C is IPv4-only; parity for parity's sake — see D13).</p>
+<p>What about <strong><code>accept</code> returning the peer address</strong>? <code>unix.Accept</code> also returns a <code>*SockaddrInet4</code>, which the wrapper explicitly discards (<code>inet, _ := sa.(*unix.SockaddrInet4)</code>) — the peer IP is fetched later by <code>getpeername</code> inside <code>ParseRequest</code>, exactly where C does it. One source of truth, one call site.</p>
+<h3 id="test-side-only-never-in-the-shipped-binary">Test-side only (never in the shipped binary)</h3>
+<p>Tests are held to the same no-<code>net</code> rule, so the test clients are hand-written over the same syscalls — which doubles as living documentation of the client side of the protocol:</p>
+<table>
+<thead>
+<tr>
+<th>Syscall</th>
+<th>Where</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>socketpair(2)</code> (<code>unix.Socketpair(AF_UNIX, SOCK_STREAM, 0)</code>)</td>
+<td><code>parse_test.go:18</code>, <code>testhelpers_test.go:15</code></td>
+<td>Parser unit tests: feed raw request bytes to <code>ParseRequest</code> without TCP, kernel buffers included</td>
+</tr>
+<tr>
+<td><code>socket</code> + <code>connect</code> + <code>setsockopt</code> timeouts (<code>rawClient</code>, <code>wire_test.go:27-58</code>)</td>
+<td><code>internal/core/wire_test.go</code>, <code>internal/server/server_wire_test.go</code></td>
+<td>Real-TCP clients that send literal HTTP bytes and assert literal response bytes</td>
+</tr>
+<tr>
+<td><code>connect</code> probing</td>
+<td><code>wire_test.go:395</code></td>
+<td>Assert "server refuses new connections after Stop" without a stdlib dialer</td>
+</tr>
+<tr>
+<td><code>read</code>/<code>write</code> loops</td>
+<td><code>wire_test.go:65-161</code></td>
+<td>Byte-wise header/body capture helpers (<code>readUntil</code>, <code>readExact</code>, deadline-bounded reads)</td>
+</tr>
+</tbody>
+</table>
+<p>Note the parser tests use <code>AF_UNIX</code> socketpairs, which is why <code>PeerIP</code> must tolerate a non-IPv4 peer: <code>getpeername</code> on a socketpair returns an <code>AF_UNIX</code> address, the type assertion fails, and <code>ClientIP</code> is <code>""</code> — the documented "unknown" value (§10.3.9).</p>
+<h3 id="runtime-syscalls-you-do-not-see-in-the-code">Runtime syscalls you do <em>not</em> see in the code</h3>
+<p>For completeness — the Go runtime itself issues syscalls you will observe under <code>strace</code>/<code>dtruss</code> that this project never calls directly: <code>epoll</code>/<code>kqueue</code> (the runtime's netpoll, used by timers and <code>os/signal</code> delivery), <code>futex</code> (mutex/WaitGroup/channel synchronization), <code>mmap</code>/<code>brk</code> (heap growth), <code>clone</code> (thread creation), <code>rt_sigaction</code> (<code>os/signal</code>). These are runtime machinery, not server logic — the <em>server's</em> syscall surface is exactly the table above.</p>
+<h2 id="103-call-by-call-semantics-errors-and-project-decisions">10.3 Call-by-call: semantics, errors, and project decisions</h2>
+<h3 id="1031-socketaf_inet-sock_stream-0-socket">10.3.1 <code>socket(AF_INET, SOCK_STREAM, 0)</code> — <code>Socket()</code></h3>
+<ul>
+<li><strong>What:</strong> "give me a TCP socket". <code>AF_INET</code> = IPv4 only (C parity); <code>SOCK_STREAM</code> = reliable, ordered byte stream; protocol <code>0</code> = TCP.</li>
+<li><strong>Returns:</strong> a non-negative fd, or an error (<code>EMFILE</code> under fd exhaustion is the realistic one). On error <code>Socket()</code> returns <code>(-1, err)</code> and <code>NewServer</code> aborts construction.</li>
+<li><strong>Decision:</strong> one function, used for both the listener and the <code>wakeAccept</code> self-connection. No <code>SOCK_CLOEXEC</code>/<code>SOCK_NONBLOCK</code> flags are passed — <code>x/sys/unix</code>'s <code>Socket</code> wrapper sets close-on-exec itself, and blocking mode is what the whole design assumes (§10.9-D2).</li>
+</ul>
+<h3 id="1032-setsockoptso_reuseaddr-setreuseaddr">10.3.2 <code>setsockopt(SO_REUSEADDR)</code> — <code>SetReuseAddr()</code></h3>
+<ul>
+<li><strong>What:</strong> the classic "let me rebind a port that's still in TIME_WAIT" bit. Without it, restarting the server quickly after a crash/exit fails with <code>EADDRINUSE</code> for ~60s.</li>
+<li><strong>Decision:</strong> set unconditionally, before <code>bind</code>, value <code>1</code>, errors fatal at construction (a server that can't set REUSEADDR almost certainly can't bind either — fail fast, close the fd). Inherited verbatim from C.</li>
+</ul>
+<h3 id="1033-bind0000port-bind-inet4-anyipv4">10.3.3 <code>bind(0.0.0.0:port)</code> — <code>Bind()</code> + <code>Inet4()</code> + <code>AnyIPv4</code></h3>
+<ul>
+<li><strong>What:</strong> attach the fd to a local address. <code>AnyIPv4 = [4]byte{0,0,0,0}</code> is <code>INADDR_ANY</code>: listen on <em>every</em> interface, as C does. Clients reach it via loopback in tests (<code>ListenAddr()</code> formats <code>"127.0.0.1:&lt;port&gt;"</code> by hand — no <code>net.JoinHostPort</code>, deliberately).</li>
+<li><strong>Byte order:</strong> <code>x/sys/unix.SockaddrInet4</code> stores <code>Port</code> in host order and does the <code>htons</code>-equivalent conversion for you — the C code's explicit <code>htons((uint16_t)port)</code> is encapsulated by the binding. (If you read raw <code>sockaddr_in</code> bytes with <code>strace</code> you will see network order; that's the binding, not code we write.)</li>
+<li><strong>Port 0:</strong> binds an <em>ephemeral</em> port chosen by the kernel. This is the test superpower: every wire test binds <code>127.0.0.1:0</code>, learns the port via <code>getsockname</code> (§10.3.5), and never collides with a running server or a parallel test. C never needed this (it always binds 8080); Go keeps the capability because tests need isolation.</li>
+<li><strong>Errors:</strong> <code>EADDRINUSE</code> propagates up (<code>NewServer</code> closes the fd and returns the error; <code>main</code> <code>log.Fatalf</code>s). No retry — correct behavior for a teaching server; a production supervisor would retry above us.</li>
+</ul>
+<h3 id="1034-listenbacklog-listen">10.3.4 <code>listen(backlog)</code> — <code>Listen()</code></h3>
+<ul>
+<li><strong>What:</strong> flip the fd into passive mode and size the pending- connection queue. Until this call, the kernel RSTs SYNs; after it, SYNs queue for <code>accept</code>.</li>
+<li><strong>Backlog values:</strong> app = <strong>128</strong> (<code>rest_app_init</code> parity — wired in <code>core.NewApp</code>); default when <code>backlog &lt;= 0</code> = <strong>64</strong> (C <code>http_server_init</code> parity). The kernel silently caps this at its own <code>net.core.somaxconn</code>; values above it are harmless.</li>
+<li><strong>Decision:</strong> backlog is a constructor parameter, not a constant, so tests can pass small values if they ever need to — they currently don't.</li>
+</ul>
+<h3 id="1035-getsockname-portof-and-the-bound-cache">10.3.5 <code>getsockname</code> — <code>PortOf()</code> and the <code>bound</code> cache</h3>
+<ul>
+<li><strong>What:</strong> "what address is this fd actually bound to?" — the only way to learn an ephemeral port.</li>
+<li><strong>Decision (the race-aware one):</strong> <code>NewServer</code> calls <code>PortOf</code> <em>immediately after <code>bind</code></em>, before <code>Run</code> starts, and stores the result in an <code>atomic.Int32</code> (<code>Server.bound</code>). Why immediate + atomic: <code>Stop</code>'s <code>wakeAccept</code> needs the port <em>after</em> the listener fd is closed (you cannot <code>getsockname</code> a closed fd), and <code>Run</code> races <code>Stop</code> (the accept-wakeup race the Go subagent found and fixed — the listener fd is captured into a local under mutex in <code>Run</code>, and <code>Port()</code> reads the atomic). <code>Port()</code> falls back: atomic → live <code>getsockname</code> → configured port. All error paths return <code>0</code>, which callers treat as "unknown" (e.g. <code>wakeAccept</code> skips the self-connect).</li>
+</ul>
+<h3 id="1036-accept-accept-and-the-loop-in-run">10.3.6 <code>accept</code> — <code>Accept()</code> and the loop in <code>Run()</code></h3>
+<ul>
+<li><strong>What:</strong> block until a connection is pending, return its fd (+ peer address, discarded — see §10.2 note).</li>
+<li><strong>EINTR policy:</strong> <code>Accept()</code> retries forever on <code>EINTR</code> (a signal arriving mid-block is not a server error). Every <em>other</em> error is returned fatal — matching C, which breaks its loop on any non-EINTR failure. <code>EMFILE</code> (fd exhaustion) therefore kills the server rather than spinning; acceptable and honest.</li>
+<li><strong>Post-accept gate:</strong> after <code>accept</code> returns, <code>Run</code> re-checks <code>running</code>. If <code>Stop</code> raced us (the self-connect waking us, or a real client connecting during shutdown), the fd is closed unhandled and the loop exits — no goroutine is spawned for a connection we are shutting down with.</li>
+<li><strong>Tracking:</strong> before spawning, <code>Run</code> registers the fd in the mutex-guarded <code>clients</code> set and does <code>wg.Add(1)</code>. The goroutine owns the fd from then on; <code>untrack</code> (deferred in <code>serveConn</code>) deletes + closes. <code>Stop</code>'s <code>SHUT_RD</code> sweep iterates a snapshot taken under the same mutex (§10.7).</li>
+</ul>
+<h3 id="1037-setsockoptso_rcvtimeoso_sndtimeo-setclienttimeouts">10.3.7 <code>setsockopt(SO_RCVTIMEO/SO_SNDTIMEO)</code> — <code>SetClientTimeouts()</code></h3>
+<p>Per-connection, applied in <code>serveConn</code> before the first parse:</p>
+<table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Value</th>
+<th>Effect</th>
+<th>C twin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SO_RCVTIMEO</code></td>
+<td>5s</td>
+<td><code>read</code> returns <code>EAGAIN</code> if no byte arrives in 5s → treated as parse error → goroutine exits and closes</td>
+<td>identical</td>
+</tr>
+<tr>
+<td><code>SO_SNDTIMEO</code></td>
+<td>10s</td>
+<td><code>write</code> returns <code>EAGAIN</code> after 10s stuck → <code>SendAll</code> errors → connection closes</td>
+<td>identical</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Timeout granularity:</strong> <code>unix.Timeval{Sec, Usec}</code> — whole seconds here, matching C's <code>timeval</code> literals. (<code>timeoutVal(d)</code> converts a <code>time.Duration</code> for tests that want finer deadlines on their <em>client</em> sockets.)</li>
+<li><strong>Error policy:</strong> <em>deliberately ignored</em> (<code>_ = …</code>), as in C. Rationale: timeouts are hardening, not correctness — if one <code>setsockopt</code> fails, the server still serves; there is nothing useful to log or retry. Documented in the function comment so nobody "fixes" it blindly.</li>
+<li><strong>Why these numbers:</strong> 5s reaps idle keep-alive goroutines (a browser holding an idle conn costs one goroutine — bounded, self-cleaning); 10s send bound prevents a dead-but-not-reset peer from pinning a goroutine past the 5s drain budget at shutdown.</li>
+</ul>
+<h3 id="1038-getpeername-peerip">10.3.8 <code>getpeername</code> — <code>PeerIP()</code></h3>
+<ul>
+<li><strong>What:</strong> the remote end's address for an established fd.</li>
+<li><strong>Decision:</strong> called once per request, at the top of <code>ParseRequest</code>, failure → <code>""</code> ("unknown") rather than an error. The value feeds only the access log (<code>[ip] METHOD path -&gt; status</code>); it must never be able to fail a request. Non-IPv4 peers (the <code>AF_UNIX</code> socketpairs in parser tests) also yield <code>""</code> — see the type-assertion note in §10.2.</li>
+<li><strong>Formatting:</strong> <code>ip4String</code> renders <code>a.b.c.d</code> with <code>fmt.Sprintf</code> — C used <code>inet_ntop(AF_INET, …)</code> and produced byte-identical strings. No <code>net.IP.String()</code> (no <code>net</code> package, by rule).</li>
+</ul>
+<h3 id="1039-readwrite-as-recvsend-recvfd-sendfd">10.3.9 <code>read</code>/<code>write</code> as <code>recv</code>/<code>send</code> — <code>recvFd()</code> / <code>sendFd()</code></h3>
+<p>The single most subtle binding choice in the project:</p>
+<ul>
+<li>C calls <code>recv(fd, buf, len, 0)</code> and <code>send(fd, buf, len, 0)</code> — flag <code>0</code> on a <code>SOCK_STREAM</code> socket.</li>
+<li><code>golang.org/x/sys/unix</code> exports <code>Recv</code>/<code>Send</code> only on some platforms/build tags. On a stream socket, <code>read(2)</code> is <em>specified</em> to be identical to <code>recv(..., 0)</code> and <code>write(2)</code> to <code>send(..., 0)</code> (POSIX: the flags-carrying calls exist for <code>MSG_PEEK</code>, <code>MSG_OOB</code>, <code>MSG_WAITALL</code>, <code>MSG_NOSIGNAL</code>, none of which we use).</li>
+<li><strong>Decision:</strong> use <code>unix.Read</code>/<code>unix.Write</code> everywhere, wrapped in the two one-line helpers <code>recvFd</code>/<code>sendFd</code> so the C-shaped names survive in comments and the swap back to real <code>recv</code>/<code>send</code> is a two-line change if a future feature needs flags.</li>
+<li><strong>SIGPIPE consequence (want, not bug):</strong> we lose C's <code>MSG_NOSIGNAL</code> — but we don't need it. Go's runtime raises <code>SIGPIPE</code> <em>only</em> for writes to fds 1/2 (stdout/stderr); writes to socket fds return <code>EPIPE</code> as a plain error, which <code>SendAll</code> propagates and <code>serveConn</code> treats as connection death. C needed <code>signal(SIGPIPE, SIG_IGN)</code> in <code>main.c</code>; Go needs nothing (§9).</li>
+<li><strong>Partial I/O is the norm:</strong> both calls may move fewer bytes than asked. The loops above them (§10.5) exist precisely for this.</li>
+</ul>
+<h3 id="10310-shutdown-the-three-flavors-stop-uses">10.3.10 <code>shutdown</code> — the three flavors <code>Stop()</code> uses</h3>
+<p><code>shutdown(fd, how)</code> is <em>not</em> <code>close</code>: it tears down one or both directions of an established connection while the fd stays open for cleanup. The server uses all three modes:</p>
+<table>
+<thead>
+<tr>
+<th>Call</th>
+<th>When</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Shutdown(lfd, SHUT_RDWR)</code></td>
+<td>Stop step 1, listener</td>
+<td>Listener stops accepting new SYNs (Linux: also wakes blocked <code>accept</code> with <code>EINVAL</code>); paired with <code>Close</code> and the self-connect (§10.7)</td>
+</tr>
+<tr>
+<td><code>Shutdown(fd, SHUT_RD)</code></td>
+<td>Stop step 2, every tracked client</td>
+<td>Idle goroutines blocked in <code>read</code> return EOF(0) and exit; a goroutine mid-response keeps its send side and can finish writing the in-progress reply ("answer, then close" — the <code>ka = req.KeepAlive &amp;&amp; running</code> rule in <code>serveConn</code>)</td>
+</tr>
+<tr>
+<td><code>Shutdown(fd, SHUT_RDWR)</code></td>
+<td>Stop step 4, after the 5s deadline</td>
+<td>Last resort: both directions die, blocked reads <em>and</em> writes fail, stragglers unwind, <code>Stop</code> joins them</td>
+</tr>
+</tbody>
+</table>
+<p>Errors from <code>shutdown</code> are ignored (<code>_ = …</code>) throughout: by the time we call it, the fd may already be dead — <code>EINVAL</code>/<code>ENOTCONN</code> carry no actionable information.</p>
+<h3 id="10311-close-ownership-discipline">10.3.11 <code>close</code> — ownership discipline</h3>
+<p>Fds are bare ints; the discipline is documented here because the compiler cannot check it:</p>
+<ul>
+<li><strong>Listener fd:</strong> created in <code>NewServer</code>, closed in <code>Stop</code> (idempotency: <code>Stop</code> sets <code>s.listenFd = -1</code> under the mutex and only closes if it was <code>&gt;= 0</code>). Constructor error paths close the half-built fd immediately (<code>_ = unix.Close(fd)</code> ×3 in <code>NewServer</code>).</li>
+<li><strong>Client fds:</strong> ownership transfers to <code>serveConn</code> at spawn; <code>defer untrack(fd)</code> is the single close site (delete from tracking set <em>then</em> close — order matters: a <code>Stop</code> snapshot taken after the delete must not <code>shutdown</code> a recycled fd number; the race window is closed by holding the mutex across delete-before-close ordering… more precisely, <code>untrack</code> deletes under lock, then closes unlocked, and the fd number cannot be reused by <code>accept</code> until <code>close</code> runs, by which time it is untracked).</li>
+<li><strong>Self-connect fd:</strong> <code>wakeAccept</code> defers its close; the <em>accepted</em> end in <code>Run</code> is closed immediately by the <code>!running</code> gate.</li>
+<li><strong>Double-close safety:</strong> <code>Close</code> errors are ignored everywhere (a double-close returns <code>EBADF</code>, harmless — but the design above makes double-close impossible in the first place; the ignores are belt-and-suspenders, and say so in comments).</li>
+</ul>
+<h2 id="104-hand-rolled-replacements-for-what-net-would-have-done">10.4 Hand-rolled replacements for what <code>net</code> would have done</h2>
+<table>
+<thead>
+<tr>
+<th><code>net</code>-package behavior</th>
+<th>This project's replacement</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net.Listen</code>/<code>Dial</code></td>
+<td>§10.2 syscalls 1–6 + test <code>rawClient</code></td>
+<td><code>socket.go</code>, <code>server.go</code></td>
+</tr>
+<tr>
+<td><code>net.JoinHostPort</code> / <code>Addr.String()</code></td>
+<td><code>ListenAddr()</code> = <code>"127.0.0.1:" + itoa(port)</code></td>
+<td><code>server.go:108</code></td>
+</tr>
+<tr>
+<td><code>strconv.Itoa</code> at call sites</td>
+<td><code>itoa()</code> — hand division loop (avoids a <code>strconv</code> import purely for display formatting; noted as ceremony-avoidance, not a perf claim)</td>
+<td><code>server.go:113</code></td>
+</tr>
+<tr>
+<td><code>net.ParseIP</code></td>
+<td><code>ParseIPv4()</code> — deliberately strict: exactly 4 decimal octets 0–255 (rejects the exotic forms <code>inet_pton</code> accepts, e.g. <code>0x7f.1</code>; only literals this server uses ever pass through it)</td>
+<td><code>socket.go:288</code></td>
+</tr>
+<tr>
+<td><code>net.IP.String()</code> / <code>inet_ntop</code></td>
+<td><code>ip4String()</code> — <code>fmt.Sprintf("%d.%d.%d.%d", …)</code></td>
+<td><code>socket.go:274</code></td>
+</tr>
+<tr>
+<td><code>net.Conn.SetDeadline</code></td>
+<td><code>SetsockoptTimeval(SO_RCVTIMEO/SO_SNDTIMEO)</code> (§10.3.7)</td>
+<td><code>socket.go:229</code></td>
+</tr>
+<tr>
+<td><code>bufio.Reader</code> (buffered reads)</td>
+<td><strong>Forbidden by design</strong> — byte-wise <code>recv(1)</code> (§10.5)</td>
+<td><code>socket.go:123</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="105-io-loop-design-readline-recvexact-sendall">10.5 I/O loop design: <code>ReadLine</code>, <code>RecvExact</code>, <code>SendAll</code></h2>
+<p>Three loops, all EINTR-retrying, all in <code>socket.go</code>. They are the exact translations of C's <code>read_line</code>, <code>recv_exact</code>, <code>send_all</code> — including the one deliberate deviation (D5).</p>
+<p><strong><code>ReadLine(fd)</code> — one line, one byte at a time.</strong> <code>recv(fd, &amp;c, 1, 0)</code> until <code>'\n'</code> (included in the returned bytes), EOF, or error. EINTR is retried inline; <code>EAGAIN</code> (timeout) surfaces as an error for the caller to treat as connection death. Returns <code>(line, nil)</code> with <code>len(line)==0</code> <em>only</em> on clean EOF before any byte — callers distinguish "peer closed" from "partial line" from "error" exactly as C distinguished <code>n==0</code> / <code>n&gt;0</code> / <code>n&lt;0</code>.</p>
+<p><em>Why byte-at-a-time (the pipelining invariant):</em> keep-alive connections carry back-to-back requests. Any buffered reader that <code>recv</code>s greedily swallows the head of the <em>next</em> request into a buffer the next parse cannot see — those bytes are lost and the connection desyncs. <code>recv(1)</code> stops exactly at each <code>'\n'</code>, leaving pipelined bytes in the kernel buffer for the next <code>ParseRequest</code>. The parser therefore has <em>zero</em> internal buffer state. Cost: one syscall per byte (§2/§7 are honest about this; the production fix — one persistent per-connection buffer with explicit pushback — is a listed good-first-task in §8, and must preserve this invariant).</p>
+<p><em>Deviation D5 (over-long lines):</em> C stopped at its fixed buffer cap (4096 request/header, 512 chunk-size) <em>without consuming the rest of the line</em>, desyncing the stream on pathological input. Go keeps consuming to the real <code>'\n'</code> (8192-byte store cap, remainder drained unstored). Identical for every well-formed request; saner for malformed ones. Chunk-size lines in particular must reach their <code>'\n'</code> or C's parser would desync onto a payload fragment.</p>
+<p><strong><code>RecvExact(fd, buf)</code> — exactly <code>len(buf)</code> bytes.</strong> Loops <code>recv</code> until full, EOF, or error; returns bytes copied (<code>&lt; len</code> only on EOF) so callers can distinguish short reads, as C did. Used for <code>Content-Length</code> bodies and per-chunk payloads — the two places where "exactly N bytes" is the framing contract.</p>
+<p><strong><code>SendAll(fd, data)</code> — every byte, or an error.</strong> Loops <code>write</code> until all bytes are queued; EINTR retried; a 0-byte write (should-not-happen on a stream socket) is an error rather than a busy-spin. Callers treat any error as "connection is dead, tear down" — there is no retry above this layer, matching C.</p>
+<p><strong>EINTR, centralized:</strong> <code>accept</code>/<code>read</code>/<code>write</code> are the three blocking calls signals can interrupt. Each wrapper contains the retry loop inline (<code>for { n, err = recvFd(...); if isEINTR(err) { continue }; break }</code>) so the interesting logic stays readable, per the comment on <code>isEINTR</code>. <code>EAGAIN</code>/<code>EWOULDBLOCK</code> are <em>not</em> retried — with <code>SO_RCVTIMEO</code> set they mean "timeout", a real outcome.</p>
+<h2 id="106-concurrency-lifecycle-design">10.6 Concurrency &amp; lifecycle design</h2>
+<p>C uses one <code>pthread</code> per connection; Go uses one <strong>goroutine</strong> per connection. The mapping is deliberate and total:</p>
+<table>
+<thead>
+<tr>
+<th>C (pthreads)</th>
+<th>Go</th>
+<th>Why this translation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pthread_create(client_thread)</code></td>
+<td><code>go serveConn(fd)</code></td>
+<td>Goroutines are ~2KB stacks vs ~8MB thread stacks; thousands of idle keep-alives are affordable</td>
+</tr>
+<tr>
+<td><code>track_client</code> arrays (<code>threads[]</code>, <code>active_fds[]</code>, doubling realloc)</td>
+<td>mutex-guarded <code>map[int]struct{}</code> + <code>sync.WaitGroup</code></td>
+<td>A map is the natural fd set; no manual capacity management; <code>WaitGroup</code> replaces the condvar-drained counter</td>
+</tr>
+<tr>
+<td><code>pthread_cond_t drained</code> + timedwait ≤5s</td>
+<td><code>wg.Wait()</code> in a watcher goroutine + <code>select</code> on <code>time.After(budget)</code></td>
+<td>Same semantics, idiomatic shape</td>
+</tr>
+<tr>
+<td><code>pthread_join</code> each thread</td>
+<td><code>&lt;-done</code> after force-close (goroutines <em>will</em> unwind once their fds die)</td>
+<td>No join needed when the WaitGroup is the completion signal</td>
+</tr>
+<tr>
+<td><code>volatile bool running</code></td>
+<td><code>atomic.Bool running</code></td>
+<td>Data-race-free under <code>-race</code> (verified — the race detector caught a real listener-fd race during the port, fixed by capturing <code>lfd</code> under mutex in <code>Run</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Per-connection state</strong> is goroutine-local (<code>req</code>, <code>res</code> are stack values per loop iteration); the only shared mutable state is the tracking set, <code>bound</code>, <code>running</code>, and the store's single <code>*sql.DB</code> connection (<code>MaxOpenConns(1)</code>, C single-handle parity — §9).</p>
+<p><strong>Shutdown sequence (<code>Stop</code>, §10.3.10 + §10.3.6):</strong></p>
+<pre class="mermaid"><code>sequenceDiagram
+    participant M as main (signal)
+    participant S as Server.Stop
+    participant OS as Kernel
+    participant G as serveConn goroutines
+    M-&gt;&gt;S: Stop()
+    S-&gt;&gt;S: running=false; snapshot client fds; listenFd=-1
+    S-&gt;&gt;OS: shutdown(listener, SHUT_RDWR) + close(listener)
+    S-&gt;&gt;OS: connect(127.0.0.1:port) ← wakeAccept self-connect
+    OS--&gt;&gt;S: accept() returns → Run sees !running → exits
+    loop each tracked client
+        S-&gt;&gt;OS: shutdown(fd, SHUT_RD)
+    end
+    OS--&gt;&gt;G: idle recv → EOF (exit) · in-flight handler finishes → sends reply → close
+    S-&gt;&gt;S: wait ≤5s (WaitGroup, or drainOverrideSec in tests)
+    alt deadline exceeded
+        S-&gt;&gt;OS: shutdown(fd, SHUT_RDWR) stragglers
+        OS--&gt;&gt;G: blocked I/O fails → goroutines unwind
+    end
+    S--&gt;&gt;M: Stop returns (all goroutines joined via WaitGroup)
+    M-&gt;&gt;M: store.Close(); exit 0   (2nd signal → os.Exit(1) at any point)
+</code></pre>
+<p><strong>Signal handling (<code>main.go</code>)</strong> — the one place stdlib OS plumbing is used: <code>signal.NotifyContext(SIGINT, SIGTERM)</code> owns the <em>first</em> signal (graceful path); a raw <code>signal.Notify</code> channel counts to the <em>second</em> and <code>os.Exit(1)</code>s — the C <code>g_stop_requested</code> override. <code>os/signal</code> is allowed because it is not an HTTP/TCP helper; the ban is on <code>net/http</code>, <code>net</code>, and mux/listener conveniences (§8).</p>
+<h2 id="107-the-macos-accept-wakeup-problem-and-the-self-connect-solution">10.7 The macOS accept-wakeup problem and the self-connect solution</h2>
+<p>The one place the Go port <em>improves</em> on a literal C translation:</p>
+<ul>
+<li><strong>Problem:</strong> on Linux, <code>shutdown(fd, SHUT_RDWR)</code> on a <em>listening</em> socket wakes a thread blocked in <code>accept()</code> with <code>EINVAL</code>. On macOS/BSD it does <strong>not</strong> reliably do so — <code>accept()</code> stays blocked after <code>shutdown</code>+<code>close</code> of the listener, and <code>Stop</code> would hang forever waiting for <code>Run</code> to return. (The C server shares this latent flaw on macOS; the Go wire tests caught it immediately.)</li>
+<li><strong>Solution (<code>wakeAccept</code>):</strong> after shutting down and closing the listener, <code>Stop</code> opens a throwaway client socket and <code>connect</code>s to <code>127.0.0.1:&lt;bound port&gt;</code> — our own listener is <code>INADDR_ANY</code>, so loopback reaches it. The SYN completes via the kernel backlog even before <code>accept</code> runs; <code>accept</code> returns the pending connection; <code>Run</code>'s post-accept <code>!running</code> check closes it unhandled and exits. Linux also receives the self-connect — harmless there (belt-and-suspenders), essential on macOS.</li>
+<li><strong>Safety:</strong> connecting to ourselves needs no external peer; if the listener is already fully closed the <code>connect</code> fails harmlessly and errors are ignored. The bound port comes from the atomic cache (§10.3.5), valid <em>after</em> the listener fd is closed — this is precisely why that cache exists.</li>
+<li><strong>Alternatives rejected:</strong> non-blocking <code>accept</code> + <code>poll()</code> loop (works, but replaces one clean blocking call with a polling loop everywhere — more code, more wakeups, same result); a signal pipe (accurate but pulls <code>pipe</code>/<code>read</code> plumbing into the accept loop for a cross-platform quirk the self-connect solves in 15 lines).</li>
+</ul>
+<h2 id="108-protocol-parser-decisions-c-parity-stated-once">10.8 Protocol &amp; parser decisions (C parity, stated once)</h2>
+<p>The wire behavior is specified in §2/§5; the <em>decisions</em> behind the non-obvious parts, collected here:</p>
+<ul>
+<li><strong>D1 — No stdlib HTTP/TCP anywhere, tests included.</strong> The ban covers <code>net/http</code>, <code>http.NewServeMux</code>, <code>httptest</code>, <code>net.Listen</code>/ <code>Dial</code>, and conn types. Enforcement: the §6 grep, run in review. <code>encoding/json</code>, <code>modernc.org/sqlite</code>, <code>os/signal</code>, <code>log</code> are allowed (none of them implement HTTP or TCP).</li>
+<li><strong>D2 — Blocking fds + thread/goroutine-per-connection.</strong> No <code>O_NONBLOCK</code>, no event loop. Correctness-by-simplicity for a teaching server; the C model (<code>pthread</code> per client) maps 1:1.</li>
+<li><strong>D3 — Byte-wise line reads.</strong> The pipelining invariant (§10.5). Non-negotiable without a per-connection pushback buffer.</li>
+<li><strong>D4 — C limits are protocol constants, not tuning knobs.</strong> 64 headers, 32 query pairs, 16-byte method, 1024-byte path, 4 MiB body, 5s/10s timeouts, 128 routes, 32 interceptors, 16 path params, 1024-byte chunked-response frames. Each is a named constant traced to its C <code>#define</code>; changing one breaks wire-test expectations (§6) by design.</li>
+<li><strong>D5 — Over-long lines drain to <code>'\n'</code></strong> (§10.5). Deviation from C's fixed-buffer desync, documented and tested.</li>
+<li><strong>D6 — Chunked wins over Content-Length; caps reject pre-handler.</strong> <code>Transfer-Encoding: chunked</code> (token match, case-insensitive) beats <code>Content-Length</code>; either body over 4 MiB → <code>ErrOversized</code> → <code>400 {"error":"Payload too large"}</code> + close, <em>before</em> dispatch (C's <code>-2</code> path). The close-with-unread-payload RST caveat is §9's, faithfully inherited.</li>
+<li><strong>D7 — Headers beyond the cap are consumed but dropped</strong> (C storage cap, still reading lines). Lines without <code>:</code> skipped. Header lookup: case-insensitive, first match wins. Query lookup: case-sensitive. Both exactly as C.</li>
+<li><strong>D8 — URL decoding never fails.</strong> <code>%XX</code>→byte, <code>+</code>→space (path <em>and</em> query — C decodes both with <code>+</code>→space, technically a form-encoding rule applied to paths too; parity wins), invalid <code>%</code> copied literally. Applied to the path before routing, so <code>%2e%2e</code> traversal is caught by the <code>..</code> substring check (§9).</li>
+<li><strong>D9 — Registration-order routing, <code>:param</code> segments.</strong> First method+pattern wins; segment counts must match; empty segments collapse (<code>strtok_r("/")</code> semantics — <code>GET /api/todos/</code> matches the list route, as in C; §9). Reorder must precede <code>:id</code> in registration (wired in <code>internal/server</code>).</li>
+<li><strong>D10 — Interceptors: befores head→tail, <code>false</code> short-circuits, afters reverse over <em>executed</em> links.</strong> The 406 path depends on afters-of-executed still running (logger logs 406s).</li>
+<li><strong>D11 — Static <code>..</code> substring check is the <em>only</em> traversal guard</strong>, deliberately. No second router-level guard (the old stdlib port needed one only because <code>ServeMux</code> cleaned paths before handlers ran; here the decoded path reaches us intact). <code>/</code>→<code>/index.html</code>; missing/dir → 404 fallthrough; anything else → file bytes with guessed MIME. <code>res.Sent</code> = C's <code>status_code=0</code> sentinel (skip the server's own send).</li>
+<li><strong>D12 — Graceful shutdown is bounded and two-tiered.</strong> First signal: <code>SHUT_RD</code> wake + ≤5s drain + <code>SHUT_RDWR</code> force-close + exit 0. Second signal: <code>os.Exit(1)</code> immediately. <code>Stop</code> is idempotent and safe with zero clients ever connected.</li>
+<li><strong>D13 — IPv4-only, Unix-only.</strong> <code>AF_INET</code> everywhere; the <code>x/sys/unix</code> package has no Windows target. IPv6 (<code>AF_INET6</code>, <code>SockaddrInet6</code>, dual-stack <code>IPV6_V6ONLY=0</code>) and a Winsock backend are the two documented extension points — both change syscall surface and are out of scope for this port.</li>
+<li><strong>D14 — Store untouched.</strong> <code>internal/store</code> ported earlier keeps its <code>context.Context</code> API; handlers pass <code>context.Background()</code> (C handlers had no cancellation plumbing either). Single SQLite connection (<code>MaxOpenConns(1)</code>) is C parity, a known throughput ceiling (§9), and explicitly <em>not</em> part of this port's scope.</li>
+</ul>
+<h2 id="109-rejected-alternatives-with-reasons">10.9 Rejected alternatives (with reasons)</h2>
+<table>
+<thead>
+<tr>
+<th>Alternative</th>
+<th>Why rejected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>net/http</code> / <code>ServeMux</code> (the prior Go port)</td>
+<td>The entire point of the exercise: it hides <code>socket</code>/<code>accept</code>/parse/framing behind stdlib calls. Removed; grep-enforced.</td>
+</tr>
+<tr>
+<td><code>net.Listen</code> + raw conn reads</td>
+<td>Same objection, one layer down: still hides fd lifecycle, timeouts, and wakeup semantics we need visible.</td>
+</tr>
+<tr>
+<td><code>unix.Recv</code>/<code>unix.Send</code> literally</td>
+<td>Not portable across <code>x/sys/unix</code> build tags (§10.3.9); <code>Read</code>/<code>Write</code> with flags=0 are specified identical on streams.</td>
+</tr>
+<tr>
+<td>Buffered reader (<code>bufio</code>) for lines</td>
+<td>Violates the pipelining invariant (D3) unless paired with a persistent per-connection buffer + pushback — a bigger change than the problem requires here.</td>
+</tr>
+<tr>
+<td>Non-blocking accept + <code>poll</code>/<code>epoll</code></td>
+<td>Solves the macOS wakeup (§10.7) at the cost of an event loop everywhere; self-connect solves it in 15 lines and keeps the C blocking model.</td>
+</tr>
+<tr>
+<td><code>MSG_WAITALL</code> for body reads</td>
+<td>Would change partial-read semantics <code>RecvExact</code> callers (and their tests) depend on; the loop is three lines.</td>
+</tr>
+<tr>
+<td>Draining oversized uploads before the 400</td>
+<td>Lets a slow uploader pin the goroutine; C doesn't drain; the RST-truncation caveat is documented (§9) instead.</td>
+</tr>
+<tr>
+<td>Framework-style middleware types (<code>func(next Handler) Handler</code>)</td>
+<td>Obscures the C Chain-of-Responsibility semantics (executed-links afters, short-circuit) that D10 needs visible. <code>Before</code>/<code>After</code> pairs are the honest translation.</td>
+</tr>
+<tr>
+<td>IPv6 / dual-stack</td>
+<td>Changes the syscall surface (<code>AF_INET6</code>, <code>SockaddrInet6</code>) away from the C original for no requirement in this project (D13).</td>
+</tr>
+</tbody>
+</table>
+<h2 id="1010-reading-the-code-in-syscall-order">10.10 Reading the code in syscall order</h2>
+<p>For a newcomer tracing the kernel boundary, read in this order: <code>internal/core/socket.go</code> (every primitive, one screen each) → <code>internal/core/server.go</code> <code>NewServer</code>/<code>Run</code>/<code>Stop</code> (the lifecycle that composes them) → <code>internal/core/parse.go</code> (the <code>read</code> side) → <code>internal/core/response.go</code> (the <code>write</code> side) → <code>§10.2</code> again with <code>grep -rn 'unix\.'</code> open beside it. §8's reading order complements this with the domain layers.</p>
+<p><a href="../README.md">← Back to README</a></p></div>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+</main>
+<footer class="md-footer">
+<nav aria-label="Footer" class="md-footer__inner md-grid">
+<a aria-label="Previous: Known Issues" class="md-footer__link md-footer__link--prev" href="../09-known-issues/">
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</div>
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Previous
+              </span>
+<div class="md-ellipsis">
+                Known Issues
+              </div>
+</div>
+</a>
+<a aria-label="Next: Features" class="md-footer__link md-footer__link--next" href="../11-features/">
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Next
+              </span>
+<div class="md-ellipsis">
+                Features
+              </div>
+</div>
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+</div>
+</a>
+</nav>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+<div class="md-copyright__highlight">
+      © 2025 <a href="https://github.com/abhishekghoshh" rel="noopener" target="_blank">Abhishek Ghosh</a>
+</div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/abhishekghoshh" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 480 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M186.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M480 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"></path></svg>
+</a>
+<a class="md-social__link" href="https://x.com/abhishek_ghoshh" rel="noopener" target="_blank" title="x.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253"></path></svg>
+</a>
+<a class="md-social__link" href="https://www.linkedin.com/in/abhishek-ghosh-220679132/" rel="noopener" target="_blank" title="www.linkedin.com">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5m282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<div class="md-progress" data-md-component="progress" role="progressbar"></div>
+<script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.tabs.sticky", "navigation.top", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.expand", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.share", "search.highlight", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+<script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+window.mermaidConfig = {default: {
+    startOnLoad: false
+}};</script></body>
+</html>

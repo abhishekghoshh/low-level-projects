@@ -1,0 +1,1662 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="https://abhishekghoshh.github.io/low-level-projects/c-allocator/11-features/" rel="canonical"/>
+<link href="../10-known-issues/" rel="prev"/>
+<link href="../../c-http11_server/00-architecture/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.5.50" name="generator"/>
+<title>Features - Low-Level Projects</title>
+<link href="../../assets/stylesheets/main.a40c8224.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.06af60db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<meta content="website" property="og:type"/>
+<meta content="Features - Low-Level Projects" property="og:title"/>
+<meta content="None" property="og:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-allocator/11-features.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/c-allocator/11-features/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Features - Low-Level Projects" name="twitter:title"/>
+<meta content="None" name="twitter:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-allocator/11-features.png" name="twitter:image"/>
+</head>
+<body data-md-color-accent="purple" data-md-color-primary="teal" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#features">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="Low-Level Projects" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Low-Level Projects
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Features
+            
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="Switch to dark mode" class="md-option" data-md-color-accent="purple" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="Switch to dark mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"></path></svg>
+</label>
+<input aria-label="Switch to light mode" class="md-option" data-md-color-accent="lime" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="Switch to light mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<a aria-label="Share" class="md-search__icon md-icon" data-clipboard="" data-clipboard-text="" data-md-component="search-share" href="javascript:void(0)" tabindex="-1" title="Share">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+</nav>
+<nav aria-label="Tabs" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+        
+  
+    
+  
+  Home
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../00-architecture/">
+          
+  
+    
+  
+  C
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../golang-http11_server/00-architecture/">
+          
+  
+    
+  
+  Go
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../rust-http11_server/00-architecture/">
+          
+  
+    
+  
+  Rust
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Low-Level Projects" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Low-Level Projects
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+    Home
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-ellipsis">
+    C
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+            C
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+<span class="md-ellipsis">
+    allocator
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_1">
+<span class="md-nav__icon md-icon"></span>
+            allocator
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../01-theory/">
+<span class="md-ellipsis">
+    Theory: memory concepts behind the allocator
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../02-design/">
+<span class="md-ellipsis">
+    Allocator design: arena + thread-local free-list heap
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../04-function-reference/">
+<span class="md-ellipsis">
+    Function reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../06-example-commands/">
+<span class="md-ellipsis">
+    Example commands &amp; usage
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test cases &amp; verification
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; performance diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../09-contributing/">
+<span class="md-ellipsis">
+    Contributing — how to get started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../10-known-issues/">
+<span class="md-ellipsis">
+    Known issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    Features
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#feature-inventory">
+<span class="md-ellipsis">
+      Feature inventory
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1-bump-arena-srccorearenac">
+<span class="md-ellipsis">
+      1. Bump arena (src/core/arena.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#2-thread-local-free-list-heap-mem_-api">
+<span class="md-ellipsis">
+      2. Thread-local free-list heap (mem_* API)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#3-slab-engine-and-memory-return-srccoreheap_slabc">
+<span class="md-ellipsis">
+      3. Slab engine and memory return (src/core/heap_slab.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#4-guards-and-debug-hardening-srccoreheap_guardc">
+<span class="md-ellipsis">
+      4. Guards and debug hardening (src/core/heap_guard.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#5-concurrency-quarantine-and-lifecycle-srccoreheap_registryc">
+<span class="md-ellipsis">
+      5. Concurrency, quarantine, and lifecycle (src/core/heap_registry.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#6-cli-demos-build-and-tests">
+<span class="md-ellipsis">
+      6. CLI, demos, build, and tests
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#7-main-flow">
+<span class="md-ellipsis">
+      7. Main flow
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#8-limits-and-non-goals">
+<span class="md-ellipsis">
+      8. Limits and non-goals
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_3_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+<span class="md-ellipsis">
+    miniredis
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_4_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+            miniredis
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/00-architecture/">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/01-server-lifecycle-and-event-loop/">
+<span class="md-ellipsis">
+    Server Lifecycle &amp; Event Loop
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/02-resp-protocol/">
+<span class="md-ellipsis">
+    RESP Protocol (RESP2/RESP3)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/03-commands-and-data-structures/">
+<span class="md-ellipsis">
+    Commands &amp; Data Structures
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/04-memory-eviction-and-expiry/">
+<span class="md-ellipsis">
+    Memory, Eviction &amp; Expiry
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/05-persistence-rdb-aof/">
+<span class="md-ellipsis">
+    Persistence: RDB &amp; AOF
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/06-http-api-and-web-ui/">
+<span class="md-ellipsis">
+    HTTP API &amp; Web UI
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/07-build-configuration-and-execution/">
+<span class="md-ellipsis">
+    Build, Configuration &amp; Execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/08-testing/">
+<span class="md-ellipsis">
+    Testing
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/10-features/">
+<span class="md-ellipsis">
+    miniredis Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+<span class="md-ellipsis">
+    raft
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_5_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+            raft
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/01-theory/">
+<span class="md-ellipsis">
+    Theory: What Raft Is, Why It's Needed, Log Matching &amp; Leader Completeness
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/02-data-structures/">
+<span class="md-ellipsis">
+    Internal Data Structures &amp; Invariants
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/03-protocol-walkthrough/">
+<span class="md-ellipsis">
+    Protocol Walkthrough: Election, Replication, Snapshots, Membership
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference (every public &amp; internal function)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands &amp; Integration Guide
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-ellipsis">
+    Go
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+            Go
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/10-syscalls-and-design-decisions/">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (Race Detector, pprof, Valgrind/perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-ellipsis">
+    Rust
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            Rust
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Deviations from the C Server
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (builds, profilers, leak checks)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#feature-inventory">
+<span class="md-ellipsis">
+      Feature inventory
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1-bump-arena-srccorearenac">
+<span class="md-ellipsis">
+      1. Bump arena (src/core/arena.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#2-thread-local-free-list-heap-mem_-api">
+<span class="md-ellipsis">
+      2. Thread-local free-list heap (mem_* API)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#3-slab-engine-and-memory-return-srccoreheap_slabc">
+<span class="md-ellipsis">
+      3. Slab engine and memory return (src/core/heap_slab.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#4-guards-and-debug-hardening-srccoreheap_guardc">
+<span class="md-ellipsis">
+      4. Guards and debug hardening (src/core/heap_guard.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#5-concurrency-quarantine-and-lifecycle-srccoreheap_registryc">
+<span class="md-ellipsis">
+      5. Concurrency, quarantine, and lifecycle (src/core/heap_registry.c)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#6-cli-demos-build-and-tests">
+<span class="md-ellipsis">
+      6. CLI, demos, build, and tests
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#7-main-flow">
+<span class="md-ellipsis">
+      7. Main flow
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#8-limits-and-non-goals">
+<span class="md-ellipsis">
+      8. Limits and non-goals
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/edit/main/docs/c-allocator/11-features.md" title="Edit this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+</a>
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/raw/main/docs/c-allocator/11-features.md" title="View source of this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+</a>
+<div><h1 id="features">Features</h1>
+<p><a href="../README.md">← Back to README</a></p>
+<p>Complete feature inventory of the C allocator as implemented under <code>include/</code>, <code>src/</code>, <code>tests/</code>, and the <code>Makefile</code> — module map and internals live in <a href="../00-architecture/">00 · Architecture</a>, and limits and non-goals collect in <a href="../10-known-issues/">10 · Known Issues</a>.</p>
+<h2 id="feature-inventory">Feature inventory</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>Where (file/module/entry point)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bump arena over mmap</td>
+<td>Creates a contiguous arena the allocator owns; allocation bumps an offset and <code>arena_destroy</code> munmaps the region</td>
+<td><code>src/core/arena.c</code> — <code>arena_init</code>, <code>arena_destroy</code></td>
+</tr>
+<tr>
+<td>Bump arena over a caller buffer</td>
+<td>Places an arena inside caller-supplied memory (aligned up internally, never unmapped)</td>
+<td><code>src/core/arena.c</code> — <code>arena_init_from_buffer</code></td>
+</tr>
+<tr>
+<td>Aligned bump allocation</td>
+<td>Hands out offset+bump slices with optional alignment padding counted against capacity; exhaustion returns NULL with the offset untouched</td>
+<td><code>src/core/arena.c</code> — <code>arena_alloc</code>, <code>arena_alloc_aligned</code></td>
+</tr>
+<tr>
+<td>O(1) bulk reset</td>
+<td>Frees everything in the arena with one store to the bump offset (previously returned pointers dangle by design)</td>
+<td><code>src/core/arena.c</code> — <code>arena_reset</code></td>
+</tr>
+<tr>
+<td>Ownership-aware arena destroy</td>
+<td>Munmaps only when the arena owns its buffer, leaves caller buffers untouched, tolerates NULL and zeroed structs</td>
+<td><code>src/core/arena.c</code> — <code>arena_destroy</code></td>
+</tr>
+<tr>
+<td><code>mem_malloc</code> on a per-thread heap</td>
+<td>Allocates on the calling thread heap with overflow headroom guards; stamps live magic, owner generation, block generation, and allocation site</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_malloc_dbg</code>, <code>mem_malloc</code> macro in <code>include/allocator.h</code></td>
+</tr>
+<tr>
+<td>Overflow-checked <code>mem_calloc</code></td>
+<td>Rejects <code>nmemb × size</code> overflow before multiplying, then zero-fills exactly the requested bytes</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_calloc_dbg</code></td>
+</tr>
+<tr>
+<td>Guarded <code>mem_free</code></td>
+<td>Validates slab membership, heap generation, header magic, and canaries before freeing; NULL is a no-op and rejects log and count instead of crashing</td>
+<td><code>src/core/heap_free.c</code> — <code>mem_free_dbg</code></td>
+</tr>
+<tr>
+<td><code>mem_realloc</code> with in-place and copy paths</td>
+<td>Shrinks by splitting in place, grows into a free same-slab neighbour in place when the caller owns the heap, otherwise allocate-copies (also migrating cross-thread blocks); failure leaves the original valid</td>
+<td><code>src/core/heap_free.c</code> — <code>mem_realloc_dbg</code></td>
+</tr>
+<tr>
+<td>Explicit canary verification</td>
+<td>Runs the full validation ladder under the owner lock and reports whether front and rear canaries are intact (blocks owned by other threads included)</td>
+<td><code>src/core/heap_free.c</code> — <code>mem_check_canary_dbg</code></td>
+</tr>
+<tr>
+<td>Per-thread statistics snapshot</td>
+<td>Drains the quarantine first, then reports live blocks, free bytes, quarantined frees, and guard-reject counters for the calling thread</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_heap_stats_current_thread</code>, <code>AllocStats</code> in <code>include/allocator.h</code></td>
+</tr>
+<tr>
+<td>Explicit quarantine drain</td>
+<td>Applies queued cross-thread frees on demand instead of waiting for the next allocation or thread exit</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_heap_drain_quarantine</code></td>
+</tr>
+<tr>
+<td>Explicit current-thread teardown</td>
+<td>Unmaps every slab of the calling heap immediately while leaving the heap registered so later allocations still work</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_heap_destroy_current_thread</code></td>
+</tr>
+<tr>
+<td>mmap slab supply</td>
+<td>Backs each heap with anonymous mmap slabs (1 MiB default, page-rounded larger when a request needs more) and registers each slab range</td>
+<td><code>src/core/heap_slab.c</code> — <code>alloc_request_slab</code></td>
+</tr>
+<tr>
+<td>First-fit search with block splitting</td>
+<td>Scans for the earliest fitting free block and splits it only when the remainder can hold a header plus one alignment quantum</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_malloc_dbg</code> scan, <code>src/core/heap_slab.c</code> — <code>alloc_split_block</code></td>
+</tr>
+<tr>
+<td>Coalescing and whole-slab return</td>
+<td>Merges freed blocks with free neighbours so no two adjacent free blocks survive, then unmaps a slab once every block in it is free (range unregistered before <code>munmap</code>)</td>
+<td><code>src/core/heap_guard.c</code> — <code>alloc_release_block_locked</code>, <code>src/core/heap_slab.c</code> — <code>alloc_unmap_slab_locked</code></td>
+</tr>
+<tr>
+<td>Slab-range registry with pre-dereference stray checks</td>
+<td>Proves a pointer lies inside a registered slab by pure address-range comparison before any header is dereferenced; stray pointers are rejected and counted</td>
+<td><code>src/core/heap_slab.c</code> — <code>alloc_lookup_slab_for_payload</code>, <code>alloc_register_slab_range</code>, <code>alloc_unregister_slab_range</code></td>
+</tr>
+<tr>
+<td>Double-free and header-corruption detection</td>
+<td>Distinguishes double frees (freed magic plus free flag) from corrupted headers (unexpected magic), logging once and charging a counter per reject</td>
+<td><code>src/core/heap_guard.c</code> — <code>alloc_validate_header</code></td>
+</tr>
+<tr>
+<td>ABA generation guards</td>
+<td>Pins heap generations (never reused) and per-block generations re-validated at free and at quarantine drain, so stale aliases are rejected instead of freeing an innocent live block</td>
+<td><code>src/core/heap_guard.c</code> — <code>alloc_validate_header</code>, <code>src/core/heap_registry.c</code> — <code>alloc_acquire_registered_heap</code></td>
+</tr>
+<tr>
+<td>Front and rear canaries (debug)</td>
+<td>Guards each payload with 16 bytes of <code>0xFE</code> on both sides, the rear canary placed at <code>requested_size</code> so even a 1-byte overflow is caught</td>
+<td><code>src/core/heap_guard.c</code> — <code>alloc_check_canaries</code></td>
+</tr>
+<tr>
+<td>Alloc and free poison fills (debug)</td>
+<td>Fills fresh payloads with <code>0xCD</code> and freed spans with <code>0xDD</code>, surfacing use of uninitialized or freed memory in tests</td>
+<td><code>src/core/heap_alloc.c</code> — <code>mem_malloc_dbg</code>, <code>src/core/heap_guard.c</code> — <code>alloc_release_block_locked</code></td>
+</tr>
+<tr>
+<td>Allocation-site capture</td>
+<td>The <code>mem_*</code> macros pass <code>__FILE__</code> and <code>__LINE__</code> into each call; headers store the site and guard diagnostics cite both call site and allocation site</td>
+<td><code>include/allocator.h</code> — <code>mem_malloc</code> and sibling macros, <code>src/core/alloc_internal.h</code> — <code>BlockHeader.alloc_file</code>, <code>alloc_line</code></td>
+</tr>
+<tr>
+<td><code>ALLOC_DEBUG=0</code> release compile-out</td>
+<td>Compiles canaries and poison out (16-byte canaries become 0, shrinking the layout by 32 bytes per block) while magic and generation validation remain</td>
+<td><code>include/allocator.h</code> and <code>src/core/alloc_internal.h</code> — <code>ALLOC_DEBUG</code>, <code>CANARY_SIZE</code></td>
+</tr>
+<tr>
+<td>Per-thread heap creation</td>
+<td>Lazily creates one mmap'ed <code>ThreadHeap</code> object per thread on first use, memoized via <code>_Thread_local</code> plus <code>pthread_setspecific</code>, registered globally with a fresh generation</td>
+<td><code>src/core/heap_registry.c</code> — <code>alloc_current_heap</code></td>
+</tr>
+<tr>
+<td>Pin-based registered-heap acquire</td>
+<td>Verifies (pointer, generation) under the registry lock, pins the heap, releases the registry lock, then takes the heap lock and re-verifies — closing the lookup-to-lock TOCTOU window</td>
+<td><code>src/core/heap_registry.c</code> — <code>alloc_acquire_registered_heap</code>, <code>alloc_release_registered_heap</code></td>
+</tr>
+<tr>
+<td>Cross-thread free quarantine</td>
+<td>Enqueues remote frees on the owner heap as intrusive nodes stored in the freed payload itself (zero allocation on enqueue); the owner drains lazily on its next allocation, stats call, explicit drain, or exit</td>
+<td><code>src/core/heap_free.c</code> — <code>mem_free_dbg</code>, <code>src/core/heap_guard.c</code> — <code>alloc_drain_quarantine_locked</code></td>
+</tr>
+<tr>
+<td>Thread-exit destructor teardown</td>
+<td>A <code>pthread_key_t</code> destructor (created once via <code>pthread_once</code>) marks the heap exited, drains its quarantine, unmaps fully-free slabs, and drops the owner reference</td>
+<td><code>src/core/heap_registry.c</code> — <code>thread_heap_destructor</code> via <code>pthread_key_create</code></td>
+</tr>
+<tr>
+<td>Refcounted heap and slab lifetime</td>
+<td>Heap objects stay mapped until the owner reference and per-slab references drop to zero with the owner exited and no pins outstanding; exactly one thread claims teardown (<code>destroying</code> flag) and unmaps the heap object</td>
+<td><code>src/core/heap_registry.c</code> — <code>alloc_heap_release_ref_locked</code>, <code>alloc_unpin_maybe_destroy</code>, <code>src/core/heap_slab.c</code> — <code>alloc_request_slab</code></td>
+</tr>
+<tr>
+<td>CLI demo dispatch</td>
+<td>Wiring-only argv dispatch to the arena, heap, and threads demos (all three by default, one by name, <code>--help</code> for usage); unknown or extra arguments exit 1, and the main heap is destroyed after dispatch</td>
+<td><code>src/main.c</code> — <code>main</code>, <code>print_usage</code></td>
+</tr>
+<tr>
+<td>Demo workloads</td>
+<td>Exercises the allocator the way a program would: an arena-backed parse-tree build with bulk reset, the <code>mem_*</code> API with stats printout, and threaded churn with a hand-off block freed after its owner exits</td>
+<td><code>src/business/demo.c</code> — <code>demo_arena</code>, <code>demo_heap</code>, <code>demo_threads</code></td>
+</tr>
+<tr>
+<td>Build variants</td>
+<td>Release binary plus separate, never-mixed diagnostic trees for sanitizers, Valgrind and <code>leaks</code>, perf, and ThreadSanitizer test runs</td>
+<td><code>Makefile</code> — <code>all</code>, <code>san</code>, <code>vg</code>, <code>perf-bin</code>, <code>tsan</code> targets</td>
+</tr>
+<tr>
+<td>Unit, integration, and stress suites</td>
+<td>Seven unit-test binaries linked against the library objects (everything except <code>main.c</code>), a shell integration suite driving the real binary, and an ASan/UBSan stress harness with 42/43 exit-code discipline</td>
+<td><code>Makefile</code> — <code>test-unit</code>, <code>test-full</code>, <code>stress-san</code> targets; <code>tests/test_arena.c</code> and siblings, <code>tests/test_allocator.sh</code>, <code>tests/stress_san.sh</code></td>
+</tr>
+<tr>
+<td>Test-only fault-injection helpers</td>
+<td>Deterministically corrupts a block magic or bumps a block generation (slab-checked, stray-safe) so guard tests need no layout-dependent raw offsets</td>
+<td><code>src/core/heap_free.c</code> — <code>mem_corrupt_header_for_test</code>, <code>mem_bump_block_gen_for_test</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-bump-arena-srccorearenac">1. Bump arena (<code>src/core/arena.c</code>)</h2>
+<ul>
+<li>Two init modes share one contract: <code>arena_init</code> mmaps a capacity rounded up to <code>alignof(max_align_t)</code> and sets <code>owns_buffer</code>, while <code>arena_init_from_buffer</code> aligns the caller buffer up and subtracts the slack from the reported capacity so <code>capacity</code> always counts usable bytes from <code>buffer</code>.</li>
+<li><code>arena_alloc</code> is <code>arena_alloc_aligned</code> at the default alignment; a zero or non-power-of-two alignment falls back to <code>alignof(max_align_t)</code>, alignment padding counts against capacity, a zero-size request yields NULL, and a failed request leaves <code>offset</code> untouched so the arena stays usable.</li>
+<li><code>arena_reset</code> is the bulk free (one store to <code>offset</code>), and <code>arena_destroy</code> munmaps only owned buffers, zeroes the <code>Arena</code> struct, and is a harmless no-op on NULL or an already-zeroed arena.</li>
+<li>The arena is deliberately not thread-safe: one arena per thread or request is the intended use, exactly as stated in <code>include/allocator.h</code>.</li>
+</ul>
+<h2 id="2-thread-local-free-list-heap-mem_-api">2. Thread-local free-list heap (<code>mem_*</code> API)</h2>
+<ul>
+<li>The <code>mem_malloc</code>, <code>mem_calloc</code>, <code>mem_realloc</code>, <code>mem_free</code>, and <code>mem_check_canary</code> macros capture <code>__FILE__</code> and <code>__LINE__</code> and forward to the <code>*_dbg</code> entry points, which stamp <code>alloc_file</code> and <code>alloc_line</code> into every live block header for guard diagnostics.</li>
+<li><code>mem_malloc_dbg</code> rejects zero and oversize requests (the headroom guard covers canaries, alignment, header, and a page of slab rounding so downstream arithmetic cannot wrap), floors every span at <code>MIN_BLOCK_SPAN</code> so an intrusive quarantine node always fits the payload, and in debug builds lays both canaries and fills the payload with <code>POISON_ALLOC</code> (<code>0xCD</code>).</li>
+<li><code>mem_calloc_dbg</code> overflow-checks <code>nmemb × size</code> before multiplying and zeroes exactly the requested bytes over the <code>mem_malloc_dbg</code> result.</li>
+<li><code>mem_free_dbg</code> treats NULL as a no-op, runs the full validation ladder before trusting the pointer, poisons same-thread frees with <code>POISON_FREE</code> (<code>0xDD</code>) before coalescing, and never crashes on stray, double-freed, corrupted, or generation-stale pointers — each reject logs one stderr line and charges a counter.</li>
+<li><code>mem_realloc_dbg</code> mirrors <code>realloc(3)</code>: NULL allocates, size 0 frees and returns NULL, allocation failure leaves the original block valid and untouched; in-place shrink splits the tail, in-place grow absorbs a free same-slab next block (same thread only), and the copy fallback copies <code>min(old, new)</code> requested bytes and migrates cross-thread blocks onto the caller's heap.</li>
+<li><code>mem_check_canary_dbg</code> is safe on blocks owned by other threads, including exited owners whose slabs remain mapped, and returns 1 when canaries are intact or compiled out.</li>
+<li><code>mem_heap_stats_current_thread</code> drains the quarantine first so the snapshot reflects every enqueued cross-thread free, and reports <code>live_blocks</code>, <code>free_bytes</code>, <code>quarantined_frees</code>, <code>double_frees_caught</code>, <code>corruptions_caught</code>, <code>overflows_caught</code>, <code>stale_gen_rejects</code> (heap-local plus process-global), and <code>stray_ptr_rejects</code> (process-global, since a stray pointer may have no owner heap).</li>
+<li><code>mem_heap_drain_quarantine</code> applies queued remote frees immediately, while <code>mem_heap_destroy_current_thread</code> unmaps every slab of the calling heap (live blocks dangle by contract) yet leaves the heap registered so later allocations still work.</li>
+</ul>
+<h2 id="3-slab-engine-and-memory-return-srccoreheap_slabc">3. Slab engine and memory return (<code>src/core/heap_slab.c</code>)</h2>
+<ul>
+<li>Each slab is one anonymous mmap region of <code>DEFAULT_SLAB_SIZE</code> (1 MiB) or the page-rounded need when larger; its first block carries a non-zero <code>slab_size</code> marker, takes one heap reference, and is entered in the global slab-range registry.</li>
+<li>Allocation is first-fit over the heap block list; <code>alloc_split_block</code> carves the tail only when the remainder can hold a header plus one alignment quantum (<code>MIN_SPLIT_PAYLOAD</code>), otherwise the excess rides along as internal-fragmentation slack with the rear canary still placed at <code>requested_size</code>.</li>
+<li>Freeing coalesces with the next block (same slab only) and then with the previous block (never across a slab start), restoring the invariant that no two adjacent free blocks survive; when a slab becomes entirely free it is unlinked and unmapped after its exact-triple <code>(base, heap, generation)</code> range entry is removed and before <code>munmap</code> releases the address.</li>
+<li>Registry nodes are mmap'ed pages (never carved from the tracked heap), so bookkeeping cannot recurse into the allocator it guards; if a node mmap fails the slab stays usable and its blocks degrade to counted stray rejects on guarded paths, as recorded in <a href="../10-known-issues/">10 · Known Issues</a>.</li>
+<li><code>alloc_lookup_slab_for_payload</code> is the first line of defence: underflow-checked, registry-scanned by pure address comparison, and only then is the would-be header address handed back for dereferencing.</li>
+</ul>
+<h2 id="4-guards-and-debug-hardening-srccoreheap_guardc">4. Guards and debug hardening (<code>src/core/heap_guard.c</code>)</h2>
+<ul>
+<li>Every guarded entry point (<code>mem_free_dbg</code>, <code>mem_realloc_dbg</code>, <code>mem_check_canary_dbg</code>) climbs the same cheapest-first ladder: slab membership, heap registration and generation, header magic and block generation, then canaries.</li>
+<li><code>alloc_validate_header</code> separates the failure classes by the magic tag (<code>MAGIC_LIVE</code> <code>0xA110CA7E</code> versus <code>MAGIC_FREED</code> <code>0xDEADBEEF</code>): freed-magic-plus-free-flag is a double free, any other unexpected magic is header corruption, and owner or generation mismatch is an ABA reject — each charges its own counter and logs once with the allocation site.</li>
+<li>Canaries are 16 bytes of <code>0xFE</code> per side in debug builds (<code>CANARY_SIZE</code> 16 with <code>ALLOC_DEBUG=1</code>, 0 with <code>ALLOC_DEBUG=0</code>); the rear canary sits at <code>payload + requested_size</code>, so a single-byte overflow past the last user byte is caught, and rear-canary bounds outside the span count as an overflow breach.</li>
+<li>A canary breach detected by <code>mem_free</code> or <code>mem_realloc</code> is logged and counted, then the operation proceeds — returning the block is safer than leaking it into a corrupt list, a trade-off recorded in <a href="../10-known-issues/">10 · Known Issues</a>.</li>
+<li>Debug poison fills (<code>0xCD</code> on allocation, <code>0xDD</code> on free) and both canaries compile out under <code>-DALLOC_DEBUG=0</code> for release builds, while the magic and generation checks in <code>alloc_validate_header</code> remain active in every build flavour.</li>
+<li>Guard diagnostics use four stderr tags — <code>[SLAB GUARD]</code>, <code>[ABA GUARD]</code>, <code>[ALLOC GUARD]</code>, and <code>[CANARY GUARD]</code> — and every reject is a counter visible through <code>AllocStats</code>, never a crash, panic, or abort on user input.</li>
+</ul>
+<h2 id="5-concurrency-quarantine-and-lifecycle-srccoreheap_registryc">5. Concurrency, quarantine, and lifecycle (<code>src/core/heap_registry.c</code>)</h2>
+<ul>
+<li>The common allocation path touches only the caller's own heap (one uncontended mutex, no global lock); the global registry lock is taken only to create a heap, register or unregister a slab, or acquire another thread's heap.</li>
+<li>Heap objects are mmap'ed pages rather than <code>_Thread_local</code> structs so they outlive their threads: <code>refcount</code> starts at 1 (the owner) and gains 1 per live slab, and the object is unmapped only at refcount 0 with the owner exited and no outstanding pins, claimed by exactly one thread via the <code>destroying</code> flag.</li>
+<li><code>alloc_acquire_registered_heap</code> closes the lookup-to-lock race in three steps — verify (pointer, generation) and pin under <code>g_registry_lock</code>, release that lock, then take <code>heap-&gt;lock</code> and re-verify — so the registry lock is never held while waiting on a heap lock.</li>
+<li>A cross-thread free resolves the owner from the slab registry (never by dereferencing untrusted memory), pins and locks the owner heap, validates, and enqueues an intrusive <code>RemoteFreeNode</code> in the freed payload's own bytes; the block stays live until the owner drains the queue (next allocation, stats call, explicit drain, or exit), and an already-exited owner drains immediately and drops its references.</li>
+<li>Drain re-validates each queued entry (magic, liveness, owner, heap generation, and the enqueued block-generation snapshot) before poisoning, coalescing, and possibly unmapping, so a block reused meanwhile is discarded as stale rather than freed under its new owner.</li>
+<li>Thread exit runs the <code>pthread_key_t</code> destructor created once via <code>pthread_once</code>: it marks the heap exited, drains the quarantine, unmaps fully-free slabs (slabs holding live blocks stay mapped and refcounted for late remote frees), and drops the owner reference.</li>
+</ul>
+<h2 id="6-cli-demos-build-and-tests">6. CLI, demos, build, and tests</h2>
+<ul>
+<li><code>src/main.c</code> is wiring only: no argument runs all three demos and then destroys the main heap, <code>arena</code>, <code>heap</code>, and <code>threads</code> select one demo, <code>--help</code> and <code>-h</code> print usage and exit successfully, and unknown or extra arguments print an <code>Error:</code> line plus usage and exit 1.</li>
+<li><code>demo_arena</code> builds a linked chain with an arena string pool in a 64 KiB arena, resets it wholesale, and shows reuse from offset 0; <code>demo_heap</code> exercises malloc, calloc, realloc, free, and a canary check, then prints <code>AllocStats</code>; <code>demo_threads</code> runs four workers churning their own heaps and frees one worker's hand-off block after that owner has exited, through the quarantine path.</li>
+<li><code>make</code> alone builds <code>build/allocator</code> warning-free under <code>-std=c23 -O2 -Wall -Wextra -Wpedantic</code> with only POSIX and pthread dependencies, and <code>-DALLOC_DEBUG=0</code> may be added for release builds as documented in the header.</li>
+<li>Diagnostic variants live in separate object trees so flags never cross-contaminate: <code>make san</code> builds ASan+UBSan <code>build/allocator_san</code>, <code>make vg</code> builds the clean <code>build/allocator_vg</code> for Valgrind or <code>leaks</code>, <code>make perf-bin</code> builds <code>build/allocator_perf</code>, and <code>make tsan</code> builds and runs the hardened and quarantine suites under ThreadSanitizer.</li>
+<li><code>make test-unit</code> runs seven binaries (<code>test_arena</code>, <code>test_heap</code>, <code>test_hardened</code>, <code>test_canaries</code>, <code>test_quarantine</code>, <code>test_aba_generations</code>, <code>test_slab_guard</code>) linked against everything except <code>main.c</code>; <code>make test</code> is the quick all-demos smoke run; <code>make test-full</code> drives <code>tests/test_allocator.sh</code> (demo markers, bad-argument exits, byte-identical repeated output, five consecutive threaded runs); and <code>make stress-san</code> runs <code>tests/stress_san.sh</code> under ASan+UBSan with the 42/43 exit-code discipline separating clean runs from sanitizer aborts.</li>
+<li>The test-only helpers <code>mem_corrupt_header_for_test</code> and <code>mem_bump_block_gen_for_test</code> go through the slab lookup themselves, so deterministically tripping the corruption and ABA guards never depends on raw offsets from the payload pointer.</li>
+</ul>
+<h2 id="7-main-flow">7. Main flow</h2>
+<p>A run starts at the wiring-only dispatcher, branches into the arena path or the guarded heap paths, and every heap free, realloc, and canary check climbs the same validation ladder before acting.</p>
+<pre class="mermaid"><code>flowchart TD
+    A["main.c parses argv and dispatches"] --&gt; B{"Selected demo"}
+    B --&gt;|"arena"| C["demo_arena in src/business/demo.c"]
+    B --&gt;|"heap"| D["demo_heap in src/business/demo.c"]
+    B --&gt;|"threads"| E["demo_threads in src/business/demo.c"]
+    C --&gt; F["arena_init or arena_init_from_buffer"]
+    F --&gt; G["arena_alloc / arena_alloc_aligned bump"]
+    G --&gt; H["arena_reset or arena_destroy"]
+    D --&gt; I["mem_malloc / mem_calloc on caller heap"]
+    E --&gt; I
+    I --&gt; J["alloc_current_heap lazy per-thread heap"]
+    J --&gt; K["drain quarantine then first-fit scan"]
+    K --&gt; L{"Free block fits?"}
+    L --&gt;|"no"| M["alloc_request_slab mmap slab"]
+    L --&gt;|"yes"| N["alloc_split_block"]
+    M --&gt; N
+    N --&gt; O["stamp magic, generations, site; canaries and poison in debug"]
+    O --&gt; P["return payload"]
+    P --&gt; Q{"mem_free, mem_realloc or mem_check_canary"}
+    Q --&gt; R["alloc_lookup_slab_for_payload pre-deref check"]
+    R --&gt; S{"Inside a registered slab?"}
+    S --&gt;|"no"| T["stray reject, log and count"]
+    S --&gt;|"yes"| U["alloc_acquire_registered_heap pin and lock"]
+    U --&gt; V["alloc_validate_header and alloc_check_canaries"]
+    V --&gt; W{"Owner is caller and alive?"}
+    W --&gt;|"yes"| X["release, coalesce, unmap slab if fully free"]
+    W --&gt;|"no"| Y["enqueue RemoteFreeNode on owner quarantine"]
+    Y --&gt; Z["owner drains on alloc, stats, explicit drain or exit"]
+    Z --&gt; X
+</code></pre>
+<h2 id="8-limits-and-non-goals">8. Limits and non-goals</h2>
+<p>The authoritative list lives in <a href="../10-known-issues/">10 · Known Issues</a> (reproduced races and fixes, deliberate deviations, platform quirks, accepted trade-offs, and the platform matrix); the standing limits are:</p>
+<ul>
+<li>The <code>mem_*</code> API is deliberately not <code>malloc</code> interposition — callers opt in by name, avoiding the init-order and recursion hazards of replacing libc malloc process-wide.</li>
+<li>Allocation search is first-fit O(n) with no segregated size classes, and the slab registry is scanned linearly under <code>g_registry_lock</code> on guarded paths.</li>
+<li>If registering a slab-range node fails, the slab stays usable but its blocks stray-reject on guarded paths (a counted, safe degradation).</li>
+<li><code>mem_realloc</code> never grows a cross-thread block in place; such blocks migrate to the caller's heap by allocate-copy-free.</li>
+<li><code>mem_heap_destroy_current_thread()</code> dangles live blocks by contract (explicit teardown only); the thread-exit teardown never does.</li>
+<li>A canary breach found during free is logged and counted, then the free proceeds rather than leaking the block.</li>
+<li>The arena is single-threaded by contract (one arena per thread or request), and Windows native builds are unsupported because the engine relies on POSIX <code>mmap</code> and <code>pthread_once</code>; see the platform matrix in <a href="../10-known-issues/">10 · Known Issues</a>.</li>
+</ul></div>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+</main>
+<footer class="md-footer">
+<nav aria-label="Footer" class="md-footer__inner md-grid">
+<a aria-label="Previous: Known issues" class="md-footer__link md-footer__link--prev" href="../10-known-issues/">
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</div>
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Previous
+              </span>
+<div class="md-ellipsis">
+                Known issues
+              </div>
+</div>
+</a>
+<a aria-label="Next: Architecture" class="md-footer__link md-footer__link--next" href="../../c-http11_server/00-architecture/">
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Next
+              </span>
+<div class="md-ellipsis">
+                Architecture
+              </div>
+</div>
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+</div>
+</a>
+</nav>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+<div class="md-copyright__highlight">
+      © 2025 <a href="https://github.com/abhishekghoshh" rel="noopener" target="_blank">Abhishek Ghosh</a>
+</div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/abhishekghoshh" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 480 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M186.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M480 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"></path></svg>
+</a>
+<a class="md-social__link" href="https://x.com/abhishek_ghoshh" rel="noopener" target="_blank" title="x.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253"></path></svg>
+</a>
+<a class="md-social__link" href="https://www.linkedin.com/in/abhishek-ghosh-220679132/" rel="noopener" target="_blank" title="www.linkedin.com">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5m282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<div class="md-progress" data-md-component="progress" role="progressbar"></div>
+<script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.tabs.sticky", "navigation.top", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.expand", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.share", "search.highlight", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+<script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+window.mermaidConfig = {default: {
+    startOnLoad: false
+}};</script></body>
+</html>

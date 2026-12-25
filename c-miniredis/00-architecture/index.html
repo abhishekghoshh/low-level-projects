@@ -1,0 +1,2004 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="https://abhishekghoshh.github.io/low-level-projects/c-miniredis/00-architecture/" rel="canonical"/>
+<link href="../../c-huffzip/11-features/" rel="prev"/>
+<link href="../01-server-lifecycle-and-event-loop/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.5.50" name="generator"/>
+<title>Architecture — a contributor's handbook - Low-Level Projects</title>
+<link href="../../assets/stylesheets/main.a40c8224.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.06af60db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<meta content="website" property="og:type"/>
+<meta content="Architecture — a contributor's handbook - Low-Level Projects" property="og:title"/>
+<meta content="None" property="og:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-miniredis/00-architecture.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/c-miniredis/00-architecture/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Architecture — a contributor's handbook - Low-Level Projects" name="twitter:title"/>
+<meta content="None" name="twitter:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-miniredis/00-architecture.png" name="twitter:image"/>
+</head>
+<body data-md-color-accent="purple" data-md-color-primary="teal" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#architecture-a-contributors-handbook">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="Low-Level Projects" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Low-Level Projects
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Architecture — a contributor's handbook
+            
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="Switch to dark mode" class="md-option" data-md-color-accent="purple" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="Switch to dark mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"></path></svg>
+</label>
+<input aria-label="Switch to light mode" class="md-option" data-md-color-accent="lime" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="Switch to light mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<a aria-label="Share" class="md-search__icon md-icon" data-clipboard="" data-clipboard-text="" data-md-component="search-share" href="javascript:void(0)" tabindex="-1" title="Share">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+</nav>
+<nav aria-label="Tabs" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+        
+  
+    
+  
+  Home
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../../c-allocator/00-architecture/">
+          
+  
+    
+  
+  C
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../golang-http11_server/00-architecture/">
+          
+  
+    
+  
+  Go
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../rust-http11_server/00-architecture/">
+          
+  
+    
+  
+  Rust
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Low-Level Projects" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Low-Level Projects
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+    Home
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-ellipsis">
+    C
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+            C
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+<span class="md-ellipsis">
+    allocator
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_1">
+<span class="md-nav__icon md-icon"></span>
+            allocator
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/01-theory/">
+<span class="md-ellipsis">
+    Theory: memory concepts behind the allocator
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/02-design/">
+<span class="md-ellipsis">
+    Allocator design: arena + thread-local free-list heap
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/04-function-reference/">
+<span class="md-ellipsis">
+    Function reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/06-example-commands/">
+<span class="md-ellipsis">
+    Example commands &amp; usage
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test cases &amp; verification
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; performance diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — how to get started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/10-known-issues/">
+<span class="md-ellipsis">
+    Known issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_3_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+<span class="md-ellipsis">
+    miniredis
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_4_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+            miniredis
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1-what-is-redis-and-why-does-it-exist">
+<span class="md-ellipsis">
+      1. What is Redis, and why does it exist?
+    </span>
+</a>
+<nav aria-label="1. What is Redis, and why does it exist?" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#what-miniredis-implements-and-what-it-deliberately-simplifies">
+<span class="md-ellipsis">
+      What miniredis implements — and what it deliberately simplifies
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#2-system-map">
+<span class="md-ellipsis">
+      2. System map
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#3-the-flows-what-actually-happens">
+<span class="md-ellipsis">
+      3. The flows (what actually happens)
+    </span>
+</a>
+<nav aria-label="3. The flows (what actually happens)" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#31-startup">
+<span class="md-ellipsis">
+      3.1 Startup
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#32-one-resp-command-end-to-end">
+<span class="md-ellipsis">
+      3.2 One RESP command, end to end
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#33-a-write-under-memory-pressure">
+<span class="md-ellipsis">
+      3.3 A write under memory pressure
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#34-persistence-lifecycle">
+<span class="md-ellipsis">
+      3.4 Persistence lifecycle
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#35-http-request-on-the-data-port">
+<span class="md-ellipsis">
+      3.5 HTTP request on the data port
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#36-shutdown">
+<span class="md-ellipsis">
+      3.6 Shutdown
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#4-ownership-rules-the-part-that-bites">
+<span class="md-ellipsis">
+      4. Ownership rules (the part that bites)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#5-error-taxonomy">
+<span class="md-ellipsis">
+      5. Error taxonomy
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#6-debugging-playbook">
+<span class="md-ellipsis">
+      6. Debugging playbook
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#7-how-to-extend-recipes">
+<span class="md-ellipsis">
+      7. How to extend (recipes)
+    </span>
+</a>
+<nav aria-label="7. How to extend (recipes)" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-a-resp-command">
+<span class="md-ellipsis">
+      Add a RESP command
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-a-config-directive">
+<span class="md-ellipsis">
+      Add a config directive
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-change-an-http-endpoint">
+<span class="md-ellipsis">
+      Add / change an HTTP endpoint
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#change-persistence-formats">
+<span class="md-ellipsis">
+      Change persistence formats
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#8-reading-order-for-newcomers">
+<span class="md-ellipsis">
+      8. Reading order for newcomers
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../01-server-lifecycle-and-event-loop/">
+<span class="md-ellipsis">
+    Server Lifecycle &amp; Event Loop
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../02-resp-protocol/">
+<span class="md-ellipsis">
+    RESP Protocol (RESP2/RESP3)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../03-commands-and-data-structures/">
+<span class="md-ellipsis">
+    Commands &amp; Data Structures
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../04-memory-eviction-and-expiry/">
+<span class="md-ellipsis">
+    Memory, Eviction &amp; Expiry
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../05-persistence-rdb-aof/">
+<span class="md-ellipsis">
+    Persistence: RDB &amp; AOF
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../06-http-api-and-web-ui/">
+<span class="md-ellipsis">
+    HTTP API &amp; Web UI
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../07-build-configuration-and-execution/">
+<span class="md-ellipsis">
+    Build, Configuration &amp; Execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../08-testing/">
+<span class="md-ellipsis">
+    Testing
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../10-features/">
+<span class="md-ellipsis">
+    miniredis Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+<span class="md-ellipsis">
+    raft
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_5_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+            raft
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/01-theory/">
+<span class="md-ellipsis">
+    Theory: What Raft Is, Why It's Needed, Log Matching &amp; Leader Completeness
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/02-data-structures/">
+<span class="md-ellipsis">
+    Internal Data Structures &amp; Invariants
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/03-protocol-walkthrough/">
+<span class="md-ellipsis">
+    Protocol Walkthrough: Election, Replication, Snapshots, Membership
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference (every public &amp; internal function)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands &amp; Integration Guide
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-ellipsis">
+    Go
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+            Go
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/10-syscalls-and-design-decisions/">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (Race Detector, pprof, Valgrind/perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-ellipsis">
+    Rust
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            Rust
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Deviations from the C Server
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (builds, profilers, leak checks)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#1-what-is-redis-and-why-does-it-exist">
+<span class="md-ellipsis">
+      1. What is Redis, and why does it exist?
+    </span>
+</a>
+<nav aria-label="1. What is Redis, and why does it exist?" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#what-miniredis-implements-and-what-it-deliberately-simplifies">
+<span class="md-ellipsis">
+      What miniredis implements — and what it deliberately simplifies
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#2-system-map">
+<span class="md-ellipsis">
+      2. System map
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#3-the-flows-what-actually-happens">
+<span class="md-ellipsis">
+      3. The flows (what actually happens)
+    </span>
+</a>
+<nav aria-label="3. The flows (what actually happens)" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#31-startup">
+<span class="md-ellipsis">
+      3.1 Startup
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#32-one-resp-command-end-to-end">
+<span class="md-ellipsis">
+      3.2 One RESP command, end to end
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#33-a-write-under-memory-pressure">
+<span class="md-ellipsis">
+      3.3 A write under memory pressure
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#34-persistence-lifecycle">
+<span class="md-ellipsis">
+      3.4 Persistence lifecycle
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#35-http-request-on-the-data-port">
+<span class="md-ellipsis">
+      3.5 HTTP request on the data port
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#36-shutdown">
+<span class="md-ellipsis">
+      3.6 Shutdown
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#4-ownership-rules-the-part-that-bites">
+<span class="md-ellipsis">
+      4. Ownership rules (the part that bites)
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#5-error-taxonomy">
+<span class="md-ellipsis">
+      5. Error taxonomy
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#6-debugging-playbook">
+<span class="md-ellipsis">
+      6. Debugging playbook
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#7-how-to-extend-recipes">
+<span class="md-ellipsis">
+      7. How to extend (recipes)
+    </span>
+</a>
+<nav aria-label="7. How to extend (recipes)" class="md-nav">
+<ul class="md-nav__list">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-a-resp-command">
+<span class="md-ellipsis">
+      Add a RESP command
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-a-config-directive">
+<span class="md-ellipsis">
+      Add a config directive
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#add-change-an-http-endpoint">
+<span class="md-ellipsis">
+      Add / change an HTTP endpoint
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#change-persistence-formats">
+<span class="md-ellipsis">
+      Change persistence formats
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#8-reading-order-for-newcomers">
+<span class="md-ellipsis">
+      8. Reading order for newcomers
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/edit/main/docs/c-miniredis/00-architecture.md" title="Edit this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+</a>
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/raw/main/docs/c-miniredis/00-architecture.md" title="View source of this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+</a>
+<div><h1 id="architecture-a-contributors-handbook">Architecture — a contributor's handbook</h1>
+<p><a href="../README.md">← Back to README</a></p>
+<p>This document explains <strong>what Redis is, why it is built the way it is, what this codebase implements, and where the simplifications are</strong> — then walks the actual flows (startup, a command, a write under memory pressure, persistence) and finishes with the practical parts: ownership rules you must not break, how to debug, and how to add a feature. If you read one file before touching code, read this one; then follow the numbered deep dives it links to.</p>
+<hr/>
+<h2 id="1-what-is-redis-and-why-does-it-exist">1. What is Redis, and why does it exist?</h2>
+<p>Think of Redis as a <strong>fast, networked, persistent data-structure server</strong>. Instead of a database you query with SQL, you talk to it over TCP with a tiny text/bulk protocol (RESP) and commands like <code>SET</code>, <code>LPUSH</code>, <code>ZADD</code>. Everything lives in RAM, so reads/writes are sub-millisecond; structures (lists, sets, hashes, sorted sets) are first-class server-side types, not something you simulate with string keys on the client.</p>
+<p>Why build such a thing — i.e., why not just use a disk database?</p>
+<ul>
+<li><strong>Latency.</strong> RAM access is ~1000× faster than disk seeks. Session stores, caches, leaderboards, rate limiters, queues and pub/sub buffers are latency-sensitive and fit in memory easily.</li>
+<li><strong>Atomicity without locks.</strong> If one thread executes one command at a time, every command is atomic by construction: no interleaving, no race conditions between clients. <code>INCR</code>, <code>LPUSH</code>, <code>ZADD</code>+<code>ZRANGE</code> never tear.</li>
+<li><strong>Simple protocol.</strong> RESP is line/bulk framed and trivially pipelined: a client can send 10,000 commands before reading replies and the server processes them in order. Parsing is incremental — partial frames just wait for more bytes.</li>
+<li><strong>Durability on demand.</strong> Pure caches lose everything on restart. Redis offers two complementary mechanisms (below) so you choose your own durability/speed trade-off.</li>
+<li><strong>Memory as a managed resource.</strong> Caches grow until RAM runs out. Redis makes <code>maxmemory</code> explicit and evicts (LRU/LFU/etc.) <em>before</em> committing a write, or rejects with <code>-OOM</code> under <code>noeviction</code>.</li>
+</ul>
+<p>The five ideas everything else hangs off:</p>
+<ol>
+<li><strong>Single-threaded event loop.</strong> One thread reads sockets, executes commands, and (in Redis) also writes replies. Blocking work (fsync, big snapshots) is pushed to helper threads or forked children so the loop never stalls. No locks on the keyspace — one owner.</li>
+<li><strong>RESP.</strong> Arrays of bulk strings in, typed replies out (simple string, error, integer, bulk, array; maps in RESP3). Binary-safe because every string is length-prefixed.</li>
+<li><strong>TTL expiry, two ways.</strong> <em>Passive</em>: check the deadline when the key is touched. <em>Active</em>: a periodic sampler deletes expired keys nobody touches (otherwise memory leaks forever). Redis does both — and so do we.</li>
+<li><strong>Persistence: RDB + AOF.</strong> - <em>RDB snapshots</em>: compact binary dump of the whole keyspace. <code>BGSAVE</code> forks; the child writes a point-in-time image (COW) while the parent serves. Fast restart, compact file, but you can lose everything since the last snapshot. - <em>AOF (append-only file)</em>: log every mutating command as it executes. Restart = replay the log. Durable (fsync policy is your choice: <code>always</code>/<code>everysec</code>/<code>no</code>), but the log grows forever — hence <em>rewrites</em>: fork a child that writes a minimal equivalent command stream (one <code>SET</code> per key, absolute <code>PEXPIREAT</code> for TTLs), rename it over the log, splice in whatever arrived meanwhile.</li>
+<li><strong>Approximate eviction.</strong> Exact LRU over millions of keys is too expensive per write. Redis samples N random keys and evicts the worst of those. Good enough, bounded cost, no global ordering bookkeeping.</li>
+</ol>
+<h3 id="what-miniredis-implements-and-what-it-deliberately-simplifies">What miniredis implements — and what it deliberately simplifies</h3>
+<table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Real Redis</th>
+<th>miniredis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Event loop</td>
+<td>ae/epoll (+ threads for I/O in 6/7)</td>
+<td>Same shape: <code>ae</code> + epoll/kqueue, loop-owned keyspace</td>
+</tr>
+<tr>
+<td>BIO</td>
+<td>fsync/lazy-free threads</td>
+<td>Same idea, <code>bio-threads</code> (default 1)</td>
+</tr>
+<tr>
+<td>Types</td>
+<td>string/list/set/hash/zset (+ streams, bitmaps, geos…)</td>
+<td>The five core types, hand-rolled DS</td>
+</tr>
+<tr>
+<td>Commands</td>
+<td>~400</td>
+<td>60 core commands (see <a href="../10-features/">features</a>)</td>
+</tr>
+<tr>
+<td>RESP</td>
+<td>RESP2 + RESP3</td>
+<td>RESP2 + RESP3 maps (<code>HELLO 3</code>)</td>
+</tr>
+<tr>
+<td>Expiry</td>
+<td>passive + active sampling</td>
+<td>Same dual model (100 ms cron)</td>
+</tr>
+<tr>
+<td>Eviction</td>
+<td>sampled, 10 policies</td>
+<td>Same 10 policies, sampled pre-commit gate</td>
+</tr>
+<tr>
+<td>RDB</td>
+<td>own binary format, fork BGSAVE</td>
+<td>Own format <code>MRDB</code> v1, fork/COW, atomic rename</td>
+</tr>
+<tr>
+<td>AOF</td>
+<td>RESP log + fork rewrite + delta</td>
+<td>Same model, incl. delta splice</td>
+</tr>
+<tr>
+<td>Hashing</td>
+<td>SipHash (flood-resistant)</td>
+<td>FNV-1a (<strong>not</strong> flood-resistant — documented)</td>
+</tr>
+<tr>
+<td>Replication/cluster/modules/pubsub</td>
+<td>Yes</td>
+<td><strong>No</strong> — out of scope</td>
+</tr>
+<tr>
+<td>HTTP API/UI</td>
+<td>(separate modules)</td>
+<td>Built in, multiplexed on the data port</td>
+</tr>
+</tbody>
+</table>
+<p>The point of the project is learning the <em>mechanism</em> — event loop, incremental parsing, dict/skiplist internals, fork-based persistence, eviction sampling — not API completeness. Where we deviate, the code says so in a comment and doc 09 lists it.</p>
+<hr/>
+<h2 id="2-system-map">2. System map</h2>
+<p>One process, <strong>two kinds of concurrency</strong>, neither of which touches the keyspace from outside the loop thread:</p>
+<ul>
+<li><strong>main loop thread</strong> — accepts, reads, parses, executes, replies, expires, evicts. Owns: keyspace dict, expire table, <code>used_memory</code>, client buffers, stats counters.</li>
+<li><strong>BIO worker(s)</strong> — detached jobs only: <code>dup()</code>ed fd → <code>fsync()</code>, orphaned allocation → <code>free()</code>. Never reads server state.</li>
+<li><strong>Forked children</strong> — BGSAVE snapshot writer, AOF rewrite writer. COW snapshot at fork instant; parent keeps serving; child never writes back into parent memory.</li>
+</ul>
+<pre class="mermaid"><code>flowchart TB
+    subgraph PROC["miniredis-server process"]
+        direction TB
+        LOOP["ae loop thread<br/>accept · read RESP/HTTP · execute<br/>cron 100ms: expiry, fsync tick,<br/>rewrite poll, child reap"]
+        BIO["BIO worker thread(s)<br/>fsync · lazy-free"]
+        RDBKID["BGSAVE child<br/>COW snapshot writer"]
+        RWKID["Rewrite child<br/>minimal AOF image writer"]
+    end
+    CLI["RESP clients"] --&gt;|":6379"| LOOP
+    WEB["browser / curl"] --&gt;|"same port"| LOOP
+    LOOP --&gt;|"BIO_FSYNC (dup'ed fd)"| BIO
+    LOOP --&gt;|"fork + COW"| RDBKID
+    LOOP --&gt;|"fork + COW"| RWKID
+    LOOP &lt;--&gt; KS[("keyspace<br/>dict + expires + stats")]
+    LOOP --&gt; AOF[("appendonly.aof<br/>RESP frames")]
+    RDBKID --&gt; RDB[("dump.rdb<br/>MRDB v1")]
+    RWKID --&gt; TMP[("appendonly.aof.rewrite.&lt;pid&gt;<br/>→ rename over AOF")]
+    BIO --&gt; AOF
+</code></pre>
+<p>Module map (one concern per file; <code>main.c</code> is wiring only):</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Owns</th>
+<th>Start here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/main.c</code></td>
+<td>signals, init order, listener, sniff, client I/O, cron</td>
+<td><code>main</code>, <code>client_read_handler</code>, <code>server_cron</code></td>
+</tr>
+<tr>
+<td><code>src/config.{h,c}</code></td>
+<td>defaults &lt; file &lt; CLI (one parser), save points, dirty counter</td>
+<td><code>config_apply</code>, <code>config_parse_cli</code></td>
+</tr>
+<tr>
+<td><code>src/net/ae.h</code>, <code>ae_epoll.c</code>, <code>ae_kqueue.c</code></td>
+<td>event loop + timers, two backends one API</td>
+<td><code>ae_poll</code>, <code>ae_process_timers</code></td>
+</tr>
+<tr>
+<td><code>src/resp/resp.{h,c}</code></td>
+<td>incremental RESP parser + serializers (<code>resp_*</code>)</td>
+<td><code>resp_parse</code>, <code>resp_parse_array</code></td>
+</tr>
+<tr>
+<td><code>src/cmd/commands.{h,c}</code></td>
+<td>keyspace <code>db_*</code>, command table, dispatcher + handlers, compat engine</td>
+<td><code>execute_command</code>, <code>cmd_execute</code>, <code>gate_oom</code></td>
+</tr>
+<tr>
+<td><code>src/ds/sds.{h,c}</code></td>
+<td>binary-safe length-prefixed strings</td>
+<td><code>sdsnewlen</code>, <code>sds_case_equal</code></td>
+</tr>
+<tr>
+<td><code>src/ds/dict.{h,c}</code></td>
+<td>chained hash table, 2-table incremental rehash</td>
+<td><code>dict_add</code>, <code>dict_find</code>, <code>dict_random_entry</code></td>
+</tr>
+<tr>
+<td><code>src/ds/skiplist.{h,c}</code></td>
+<td>zskiplist + <code>zset_*</code> layer (spans, backward links)</td>
+<td><code>zset_add</code>, <code>zset_range</code></td>
+</tr>
+<tr>
+<td><code>src/mem/mem.{h,c}</code></td>
+<td><code>zmalloc</code> accounting, <code>robj_t</code>, LRU clock, policy parse/name</td>
+<td><code>zmalloc</code>, <code>mem_would_exceed</code></td>
+</tr>
+<tr>
+<td><code>src/evict/evict.{h,c}</code></td>
+<td>sampled eviction over a store-ops adapter</td>
+<td><code>evict_ensure_space</code></td>
+</tr>
+<tr>
+<td><code>src/expire/expire.{h,c}</code></td>
+<td>TTL table, passive checks, active cycle</td>
+<td><code>expire_cycle</code>, <code>expire_is_expired</code></td>
+</tr>
+<tr>
+<td><code>src/bio/bio.{h,c}</code></td>
+<td>bounded FIFO job queue + worker</td>
+<td><code>bio_submit_fsync</code>, <code>bio_shutdown</code></td>
+</tr>
+<tr>
+<td><code>src/persist/rdb.{h,c}</code></td>
+<td><code>MRDB</code> v1 snapshot; <code>SAVE</code>/<code>BGSAVE</code>(fork)/load</td>
+<td><code>rdb_save_background</code>, <code>rdb_load</code></td>
+</tr>
+<tr>
+<td><code>src/persist/aof.{h,c}</code></td>
+<td>RESP log append + streaming replay</td>
+<td><code>aof_append_command</code>, <code>aof_load</code></td>
+</tr>
+<tr>
+<td><code>src/persist/aof_rewrite.{h,c}</code></td>
+<td>fork rewrite, delta buffer, finalize+rename</td>
+<td><code>aof_rewrite_poll</code></td>
+</tr>
+<tr>
+<td><code>src/persist/rdb_scheduler.{h,c}</code></td>
+<td>periodic <code>save &lt;sec&gt; &lt;changes&gt;</code> evaluation</td>
+<td><code>rdb_scheduler_attach</code></td>
+</tr>
+<tr>
+<td><code>src/stats/stats.{h,c}</code></td>
+<td>counters, <code>INFO</code>/<code>MEMORY STATS</code> rendering</td>
+<td><code>stats_build_info</code></td>
+</tr>
+<tr>
+<td><code>src/web/http_api.{h,c}</code>, <code>ui_assets.h</code></td>
+<td>HTTP/1.1 router + REST + embedded SPA</td>
+<td><code>http_handle_request</code>, <code>http_request_complete</code></td>
+</tr>
+</tbody>
+</table>
+<p>Deep dives: <a href="../01-server-lifecycle-and-event-loop/">01 Lifecycle</a> · <a href="../02-resp-protocol/">02 RESP</a> · <a href="../03-commands-and-data-structures/">03 Commands/DS</a> · <a href="../04-memory-eviction-and-expiry/">04 Memory/Expiry</a> · <a href="../05-persistence-rdb-aof/">05 Persistence</a> · <a href="../06-http-api-and-web-ui/">06 HTTP/UI</a> · <a href="../07-build-configuration-and-execution/">07 Build/Config</a> · <a href="../08-testing/">08 Testing</a> · <a href="../09-known-issues/">09 Known issues</a> · <a href="../10-features/">Features inventory</a></p>
+<hr/>
+<h2 id="3-the-flows-what-actually-happens">3. The flows (what actually happens)</h2>
+<h3 id="31-startup">3.1 Startup</h3>
+<pre class="mermaid"><code>flowchart TD
+    A["main(): signals=SIG_IGN SIGPIPE"] --&gt; B["config_parse_cli<br/>defaults &lt; --config file &lt; CLI flags"]
+    B --&gt; C["mem_init · mem_set_max<br/>lru clock · stats_init · db_init"]
+    C --&gt; D["bind engines<br/>cmd_engine_init + http_api_bind<br/>evict_init from config policy"]
+    D --&gt; E{"rdb_load?<br/>missing file = empty start"}
+    E --&gt;|"corrupt + rdb-fail-on-error yes"| X["log 'rdb_load failed …'<br/>exit 1"]
+    E --&gt;|"corrupt, default"| W["warn, continue"]
+    E --&gt;|"ok / missing"| F["aof_open (create if needed)"]
+    W --&gt; F
+    F --&gt; G["aof_load replay ON TOP of RDB<br/>appendonly only; tail-tolerant"]
+    G --&gt; H["bio_init · ae_create · listener<br/>bind port, register accept handler"]
+    H --&gt; I["timers: 100ms server_cron<br/>+ 1s rdb scheduler · signals"]
+    I --&gt; J["ae_poll loop"]
+</code></pre>
+<p>Key point: <strong>AOF replays after RDB, onto the same keyspace</strong> — which is why newer AOF writes always win over a stale snapshot (smoke phase 3c proves it). A missing <code>dump.rdb</code> is a normal first boot, never an error, in both policy modes.</p>
+<h3 id="32-one-resp-command-end-to-end">3.2 One RESP command, end to end</h3>
+<pre class="mermaid"><code>flowchart TD
+    S["bytes arrive → append to client inbuf (sds)"] --&gt; P["resp_parse_array:<br/>complete frame? no → wait for more<br/>(pipelining = loop over frames)"]
+    P --&gt;|yes| G{"gate_oom(needed)?<br/>evict-ensure-space pre-commit"}
+    G --&gt;|"no (still over budget)"| OOM["-OOM …"] --&gt; R
+    G --&gt;|yes| D["execute_command dispatch<br/>handler: arity/type checks → db_get (passive expiry)"]
+    D --&gt; M["mutating? → aof_append_command<br/>+ aof_rewrite_hook_append (delta, if rewriting)<br/>EXPIRE logged as absolute PEXPIREAT"]
+    M --&gt; R["reply appended to outbuf<br/>WRITE event armed until drained"]
+    R --&gt; S
+</code></pre>
+<p>Two paths converge here and both must stay consistent: RESP2 goes <code>cmd_execute</code> (compat engine: counters + budget pre-gate, then forwards to <code>execute_command</code>); RESP3 connections and HTTP adapters call <code>execute_command</code> directly. AOF append + stats counting live in the shared core so neither path can drift (double-counting was a real bug class here — see §5).</p>
+<h3 id="33-a-write-under-memory-pressure">3.3 A write under memory pressure</h3>
+<pre class="mermaid"><code>flowchart TD
+    W["write command arrives"] --&gt; E["evict_ensure_space(needed):<br/>used + needed ≤ maxmemory?"]
+    E --&gt;|yes| OK["proceed"]
+    E --&gt;|no| N{"policy == noeviction?"}
+    N --&gt;|yes| REJ["-OOM, nothing evicted, nothing written"]
+    N --&gt;|no| L["loop ≤ max_rounds:<br/>sample N keys → pick worst<br/>(LRU/LFU/FIFO/random/TTL) → delete"]
+    L --&gt;|"fits now"| OK
+    L --&gt;|"no eligible keys / rounds exhausted"| REJ2["-OOM<br/>(some keys may already be evicted)"]
+</code></pre>
+<p>Sampling is approximate by design; <code>used_memory</code> also counts retained dict capacity and AOF buffers, so the <em>live keyspace</em> (DBSIZE) is the precise thing the budget bounds — the smoke suite asserts exactly that.</p>
+<h3 id="34-persistence-lifecycle">3.4 Persistence lifecycle</h3>
+<pre class="mermaid"><code>flowchart LR
+    subgraph RDB["RDB"]
+        R1["save 1 1 rule met<br/>or SAVE/BGSAVE"] --&gt; R2["fork: child writes<br/>MRDB image to temp"]
+        R2 --&gt; R3["exit 0 → parent renames<br/>over dump.rdb"]
+        R3 --&gt; R4["rdb_saves_completed++<br/>dirty -= fork-time snapshot"]
+    end
+    subgraph AOF["AOF"]
+        A1["each mutation:<br/>RESP frame → AOF fd"] --&gt; A2{"rewrite active?"}
+        A2 --&gt;|yes| A3["also append to<br/>in-memory delta buffer"]
+        A2 --&gt;|"size ≥ threshold<br/>or BGREWRITEAOF"| A4["fork: child writes minimal<br/>image (PEXPIREAT, no expired keys)"]
+        A4 --&gt; A5["parent polls in cron:<br/>append delta → fsync → rename<br/>→ aof_reopen()"]
+        A5 --&gt; A6["aof_rewrites_completed++<br/>aof_current_size = stat size"]
+    end
+</code></pre>
+<h3 id="35-http-request-on-the-data-port">3.5 HTTP request on the data port</h3>
+<pre class="mermaid"><code>flowchart TD
+    C["new connection: sniff first bytes<br/>'*' → RESP · verb+space → HTTP"] --&gt; H{"http_request_complete?<br/>headers done + body ≥ Content-Length"}
+    H --&gt;|no| WAIT["keep buffering (next read event)<br/>4 MiB runaway cap"]
+    H --&gt;|yes| ROUTE["http_handle_request route:<br/>GET / · /api/stats · /api/keys<br/>POST /api/keys · DELETE /api/keys/&lt;name&gt;"]
+    ROUTE --&gt; ADP["default adapter over g_db:<br/>budget gate → DEL-then-write<br/>expire_apply(canonical key)"]
+    ADP --&gt; RESP["one JSON response, Connection: close"]
+</code></pre>
+<p>The completeness gate matters: Python's <code>http.client</code> sends headers and body in separate segments; dispatching on the first chunk used to return spurious <code>400</code>s.</p>
+<h3 id="36-shutdown">3.6 Shutdown</h3>
+<p>SIGINT/SIGTERM only set a <code>volatile sig_atomic_t</code> flag (second signal → <code>_exit(1)</code>; <code>SIGPIPE</code> ignored). The loop exits at the next poll; if <code>rdb-enabled</code> and a save point is satisfied and the dirty counter is non-zero, a final snapshot is taken; then listener close, BIO drain, AOF close, event-loop delete.</p>
+<hr/>
+<h2 id="4-ownership-rules-the-part-that-bites">4. Ownership rules (the part that bites)</h2>
+<p>These invariants are load-bearing. Every one of them has caused a real bug in this codebase; the comments at each site say why.</p>
+<ol>
+<li><strong>Loop thread owns the keyspace.</strong> BIO/fork children get detached copies (dup'ed fds, COW snapshots, splice buffers). Never pass live keyspace pointers off-thread.</li>
+<li><strong>The keyspace dict owns its key <code>sds</code>.</strong> <code>db_add</code> dups the key; <code>db_set_key</code> keeps the <em>original</em> key sds on replace. The expire table <strong>shares that same pointer</strong> (<code>expire_set</code> stores it directly). Therefore expire calls from adapters must resolve the canonical keyspace key — see <code>expire_apply()</code> in <code>src/web/http_api.c</code>. Passing a temp <code>sds</code> you then free leaves a dangling expire-dict key and crashes <code>expire_cycle</code> (this was a real SIGBUS).</li>
+<li><strong><code>zmalloc</code> ownership is exact.</strong> Every allocation carries a size header; <code>used_memory</code> is the sum. Free with <code>zfree</code>/<code>sdsfree</code> <em>only</em> what you allocated; on every error path (<code>goto cleanup</code> style), release partial work and <code>remove()</code> partial files. A leak here skews eviction decisions, not just memory.</li>
+<li><strong>Config is the policy source of truth; engines are caches.</strong> <code>evict_ensure_space</code> gates re-sync policy from <code>server_config</code> on every call (<code>gate_oom</code>, <code>engine_ensure_budget</code>, <code>http_ensure_budget</code>). An engine bound once at startup that nobody re-syncs will happily evict after the operator switched to <code>noeviction</code> — also a real bug, caught by the watcher test.</li>
+<li><strong>One append site for AOF.</strong> Mutations log in <code>execute_command</code> (plus the rewrite delta hook beside it). New mutation paths must go through the dispatcher, not ad-hoc dict writes, or they will silently miss durability. <code>EXPIRE</code> logs as absolute <code>PEXPIREAT</code>.</li>
+<li><strong>Budget before commit.</strong> Estimate growth, gate, <em>then</em> mutate. <code>needed_bytes &gt; maxmemory</code> is OOM even before sampling. Under <code>noeviction</code> the gate must evict nothing.</li>
+<li><strong>Errors are one line + clean state.</strong> <code>Error: …</code> to stderr (startup) or a RESP <code>-ERR …</code> (runtime); return <code>false</code>/<code>EXIT_FAILURE</code>; never <code>abort()</code> on input. Protocol errors close just that connection.</li>
+<li><strong>Partial files never install.</strong> RDB and rewrite write temp files and <code>rename()</code> only on full success. A crash mid-save leaves the previous good artifact intact.</li>
+</ol>
+<hr/>
+<h2 id="5-error-taxonomy">5. Error taxonomy</h2>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Wire form</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wrong arity</td>
+<td><code>-ERR wrong number of arguments for '&lt;cmd&gt;' command</code></td>
+<td>dispatcher table (fixed arity) + handlers</td>
+</tr>
+<tr>
+<td>Wrong type</td>
+<td><code>-WRONGTYPE Operation against a key holding the wrong kind of value</code></td>
+<td>type-checked handlers</td>
+</tr>
+<tr>
+<td>Not an integer</td>
+<td><code>-ERR value is not an integer or out of range</code></td>
+<td><code>get_int64</code> failures</td>
+</tr>
+<tr>
+<td>OOM</td>
+<td><code>-OOM command not allowed when the memory is used up.</code></td>
+<td>pre-commit gate</td>
+</tr>
+<tr>
+<td>Syntax</td>
+<td><code>-ERR syntax error</code></td>
+<td>option parsing (SET flags, CONFIG values)</td>
+</tr>
+<tr>
+<td>Overflow</td>
+<td><code>-ERR increment or decrement would overflow</code></td>
+<td>INCR family</td>
+</tr>
+<tr>
+<td>Protocol</td>
+<td><code>-ERR Protocol error</code> (then close that client)</td>
+<td>RESP parser</td>
+</tr>
+<tr>
+<td>Unknown cmd</td>
+<td><code>-ERR unknown command '&lt;name&gt;', with args beginning with:</code></td>
+<td>dispatcher</td>
+</tr>
+<tr>
+<td>No such key</td>
+<td><code>-ERR no such key</code></td>
+<td>RENAME/RENAMENX source</td>
+</tr>
+<tr>
+<td>HTTP 400</td>
+<td><code>{"error":"invalid_payload"}</code></td>
+<td>strict JSON/ttl/score validation</td>
+</tr>
+<tr>
+<td>HTTP 404</td>
+<td><code>{"error":"not_found"}</code></td>
+<td>missing/expired key, unknown route</td>
+</tr>
+<tr>
+<td>HTTP 405</td>
+<td><code>Method Not Allowed</code></td>
+<td>known route, wrong verb</td>
+</tr>
+<tr>
+<td>HTTP 507</td>
+<td><code>{"error":"oom"}</code></td>
+<td>over budget under <code>noeviction</code></td>
+</tr>
+</tbody>
+</table>
+<hr/>
+<h2 id="6-debugging-playbook">6. Debugging playbook</h2>
+<p><strong>First questions, in order:</strong></p>
+<ol>
+<li><strong>Is it alive and answering?</strong> <code>PING</code>, then <code>INFO</code>. A dead listener with a live process usually means startup aborted (check stderr / <code>server*.log</code> — configuration errors and the <code>rdb-fail-on-error</code> guard both exit before bind).</li>
+<li><strong>What do the counters say?</strong> <code>INFO</code> (or <code>GET /api/stats</code>): <code>used_memory</code> vs <code>maxmemory</code>, <code>evicted_keys</code>/<code>expired_keys</code> movement, <code>rdb_saves_completed</code>/<code>aof_rewrites_completed</code>/ <code>aof_current_size</code>. Most "mystery" behaviors (keys vanishing, sizes at 0) are visible here before you read any code.</li>
+<li><strong>Which path served it?</strong> RESP2 (<code>cmd_execute</code> → forward), RESP3 (<code>execute_command</code> direct), or HTTP (adapter → dispatcher)? Bugs that only reproduce on one path usually live in its pre-gate or adapter (see <code>expire_apply</code>, <code>del_key_first</code>).</li>
+<li><strong>Reproduce small, then fuzz the neighborhood.</strong> The smoke suites are the fastest repro harness: <code>tests/smoke_test.py</code> against a scratch server, and <code>tests/smoke_test.sh</code> phases for persistence (restart, truncation, corruption, precedence). Exit codes: <code>1</code> = clean rejection (expected), signal/ASan = bug.</li>
+</ol>
+<p><strong>Tools:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Tool</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Crash / UAF / double-free</td>
+<td><code>make san</code> build (ASan+UBSan, <code>-fno-sanitize-recover=all</code>), run the repro; ASan prints the exact free/use pair</td>
+</tr>
+<tr>
+<td>Leak on shutdown</td>
+<td><code>make vg</code> + <code>leaks</code>/Valgrind on the <em>non-sanitizer</em> binary (never mix; see doc 08)</td>
+</tr>
+<tr>
+<td>Slow path / hot loop</td>
+<td><code>make perf-bin</code> + <code>sample</code>/<code>perf</code>; escalate only with data</td>
+</tr>
+<tr>
+<td>Wrong wire bytes</td>
+<td><code>nc</code>/python socket raw send; the parser is incremental, split frames at every offset</td>
+</tr>
+<tr>
+<td>Persistence weirdness</td>
+<td>stop server, inspect <code>appendonly.aof</code> (it's just RESP — <code>strings</code> works), <code>dump.rdb</code> magic/checksum errors print to stderr at load</td>
+</tr>
+<tr>
+<td>"Key vanished"</td>
+<td>check <code>evicted_keys</code> delta + <code>maxmemory</code>/policy (<code>CONFIG GET</code>), then expiry (<code>TTL</code> on a twin key)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Historical traps worth recognizing</strong> (all fixed, all still easy to reintroduce): expire table keyed by a freed temp <code>sds</code>; startup-bound eviction engine ignoring runtime <code>CONFIG SET</code>; HTTP dispatched before the full <code>Content-Length</code> arrived; AOF delta missed by a mutation path that bypasses the dispatcher; type-overwrite via <code>HSET</code> on a string key; RENAME during dict rehash missing entries (walkers must cover both tables — <code>http_api.c</code> set/hash detail collection does).</p>
+<hr/>
+<h2 id="7-how-to-extend-recipes">7. How to extend (recipes)</h2>
+<h3 id="add-a-resp-command">Add a RESP command</h3>
+<ol>
+<li>Write <code>cmd_&lt;name&gt;(sds *out, int argc, sds *argv)</code> in <code>src/cmd/commands.c</code> — Doxygen <code>@brief/@param/@return</code> explaining <em>why</em>, arity + type checks first, <code>gate_oom(estimate)</code> before any mutation, <code>db_get(..., touch)</code> for passive expiry, <code>WRONGTYPE</code> via the shared helpers. Return replies with <code>resp_simple/resp_integer/ resp_bulk_sds/resp_error</code>.</li>
+<li>Register <code>{"&lt;name&gt;", arity, is_write, cmd_&lt;name&gt;}</code> in <code>command_table</code> (negative arity = variadic minimum).</li>
+<li>Mutating? It is now AOF-logged automatically via the dispatcher — do <strong>not</strong> add a second append. Read-only? <code>is_write = 0</code>.</li>
+<li>If it's a compat-engine command, add its counter/pre-gate branch in <code>cmd_execute</code> (mirror an existing one) — and keep counting in exactly one place.</li>
+<li>Test: add a check to the python suite in <code>tests/smoke_test.sh</code> phase 1 and/or <code>tests/smoke_test.py</code>; run <code>make test-unit &amp;&amp; make test</code>. <code>COMMAND COUNT</code> grows — suites assert <code>&gt;=</code>, not <code>==</code>.</li>
+</ol>
+<h3 id="add-a-config-directive">Add a config directive</h3>
+<p>File and CLI share <code>config_apply()</code> in <code>src/config.c</code> — one branch teaches both. Add the field to <code>server_config_t</code> (<code>config.h</code>), the default in <code>config_defaults</code>, validation in the branch (hard-fail on garbage; unknown keys already error). If it's runtime-tunable, wire <code>CONFIG GET/SET</code> in <code>ops_config_set</code>/the GET list <strong>and</strong> make sure every consumer re-reads config per call (the eviction-gate lesson). Document it in doc 07 and <code>10-features.md</code>.</p>
+<h3 id="add-change-an-http-endpoint">Add / change an HTTP endpoint</h3>
+<p>Routes live in <code>http_handle_request</code> (<code>src/web/http_api.c</code>); storage goes through <code>http_db_ops_t</code> callbacks (default adapter installed by <code>http_ensure_default_ops</code>). Rules of the house: budget-gate before writer adapters, <code>expire_apply(key, ttl)</code> for TTLs (never raw <code>expire_set</code> with a temp), <code>del_key_first</code> for overwrites, strict payload validation → <code>400</code>, missing → <code>404</code>, over-budget → <code>507</code>. SPA changes go in <code>ui_assets.h</code> — remember the 4095-byte literal limit: split into <code>UI_HTML</code>/<code>UI_HTML_JS*</code> parts and concat in the serve site, and avoid <code>??'</code> sequences (C trigraphs). Test with <code>http_json</code> cases in <code>smoke_test.py</code>.</p>
+<h3 id="change-persistence-formats">Change persistence formats</h3>
+<p>Any byte-changing edit to <code>MRDB</code> or AOF emission <strong>bumps the version constant loudly</strong> and gets a regression test: write with the old server, read with the new one (and vice versa where feasible). The smoke restart phases are the template.</p>
+<hr/>
+<h2 id="8-reading-order-for-newcomers">8. Reading order for newcomers</h2>
+<ol>
+<li>This file (the map) → 2. <a href="../10-features/">features.md</a> (the surface) →</li>
+<li><a href="../01-server-lifecycle-and-event-loop/">01 Lifecycle</a> (loop, sniff, cron) → 4. <a href="../02-resp-protocol/">02 RESP</a> →</li>
+<li><a href="../03-commands-and-data-structures/">03 Commands/DS</a> →</li>
+<li><a href="../04-memory-eviction-and-expiry/">04 Memory/Expiry</a> →</li>
+<li><a href="../05-persistence-rdb-aof/">05 Persistence</a> →</li>
+<li><a href="../06-http-api-and-web-ui/">06 HTTP/UI</a> → code-along with <code>src/main.c</code> open. Build/flags in doc 07, tests in doc 08, honest limitations in doc 09.</li>
+</ol>
+<p><strong>Standing rules</strong> (workspace <code>AGENTS.md</code> §7/§9, abbreviated): split by responsibility, docs + tests are part of done, warning-free <code>make &amp;&amp; make test-unit &amp;&amp; make test</code> before declaring done, errors clean up on every path, determinism where bytes must match. When in doubt, mirror the shape of the code you're standing next to.</p></div>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+</main>
+<footer class="md-footer">
+<nav aria-label="Footer" class="md-footer__inner md-grid">
+<a aria-label="Previous: Features" class="md-footer__link md-footer__link--prev" href="../../c-huffzip/11-features/">
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</div>
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Previous
+              </span>
+<div class="md-ellipsis">
+                Features
+              </div>
+</div>
+</a>
+<a aria-label="Next: Server Lifecycle &amp; Event Loop" class="md-footer__link md-footer__link--next" href="../01-server-lifecycle-and-event-loop/">
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Next
+              </span>
+<div class="md-ellipsis">
+                Server Lifecycle &amp; Event Loop
+              </div>
+</div>
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+</div>
+</a>
+</nav>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+<div class="md-copyright__highlight">
+      © 2025 <a href="https://github.com/abhishekghoshh" rel="noopener" target="_blank">Abhishek Ghosh</a>
+</div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/abhishekghoshh" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 480 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M186.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M480 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"></path></svg>
+</a>
+<a class="md-social__link" href="https://x.com/abhishek_ghoshh" rel="noopener" target="_blank" title="x.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253"></path></svg>
+</a>
+<a class="md-social__link" href="https://www.linkedin.com/in/abhishek-ghosh-220679132/" rel="noopener" target="_blank" title="www.linkedin.com">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5m282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<div class="md-progress" data-md-component="progress" role="progressbar"></div>
+<script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.tabs.sticky", "navigation.top", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.expand", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.share", "search.highlight", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+<script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+window.mermaidConfig = {default: {
+    startOnLoad: false
+}};</script></body>
+</html>

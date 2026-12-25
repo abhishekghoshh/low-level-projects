@@ -1,0 +1,1541 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="https://abhishekghoshh.github.io/low-level-projects/c-huffzip/11-features/" rel="canonical"/>
+<link href="../10-known-issues/" rel="prev"/>
+<link href="../../c-miniredis/00-architecture/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.5.50" name="generator"/>
+<title>Features - Low-Level Projects</title>
+<link href="../../assets/stylesheets/main.a40c8224.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.06af60db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<meta content="website" property="og:type"/>
+<meta content="Features - Low-Level Projects" property="og:title"/>
+<meta content="None" property="og:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-huffzip/11-features.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/c-huffzip/11-features/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Features - Low-Level Projects" name="twitter:title"/>
+<meta content="None" name="twitter:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-huffzip/11-features.png" name="twitter:image"/>
+</head>
+<body data-md-color-accent="purple" data-md-color-primary="teal" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#features">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="Low-Level Projects" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Low-Level Projects
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Features
+            
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="Switch to dark mode" class="md-option" data-md-color-accent="purple" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="Switch to dark mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"></path></svg>
+</label>
+<input aria-label="Switch to light mode" class="md-option" data-md-color-accent="lime" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="Switch to light mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<a aria-label="Share" class="md-search__icon md-icon" data-clipboard="" data-clipboard-text="" data-md-component="search-share" href="javascript:void(0)" tabindex="-1" title="Share">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+</nav>
+<nav aria-label="Tabs" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+        
+  
+    
+  
+  Home
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../../c-allocator/00-architecture/">
+          
+  
+    
+  
+  C
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../golang-http11_server/00-architecture/">
+          
+  
+    
+  
+  Go
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../rust-http11_server/00-architecture/">
+          
+  
+    
+  
+  Rust
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Low-Level Projects" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Low-Level Projects
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+    Home
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-ellipsis">
+    C
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+            C
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+<span class="md-ellipsis">
+    allocator
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_1">
+<span class="md-nav__icon md-icon"></span>
+            allocator
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/01-theory/">
+<span class="md-ellipsis">
+    Theory: memory concepts behind the allocator
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/02-design/">
+<span class="md-ellipsis">
+    Allocator design: arena + thread-local free-list heap
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/04-function-reference/">
+<span class="md-ellipsis">
+    Function reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/06-example-commands/">
+<span class="md-ellipsis">
+    Example commands &amp; usage
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test cases &amp; verification
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; performance diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — how to get started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/10-known-issues/">
+<span class="md-ellipsis">
+    Known issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_3_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    Features
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#feature-table">
+<span class="md-ellipsis">
+      Feature table
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#compression-decompression-and-verification-verbs">
+<span class="md-ellipsis">
+      Compression, decompression, and verification verbs
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#engines-and-container-formats">
+<span class="md-ellipsis">
+      Engines and container formats
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#integrity-determinism-and-corruption-detection">
+<span class="md-ellipsis">
+      Integrity, determinism, and corruption detection
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#streaming-and-fast-paths">
+<span class="md-ellipsis">
+      Streaming and fast paths
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#limits-and-non-goals">
+<span class="md-ellipsis">
+      Limits and non-goals
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#compress-decompress-verify-flow">
+<span class="md-ellipsis">
+      Compress / decompress / verify flow
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+<span class="md-ellipsis">
+    miniredis
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_4_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+            miniredis
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/00-architecture/">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/01-server-lifecycle-and-event-loop/">
+<span class="md-ellipsis">
+    Server Lifecycle &amp; Event Loop
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/02-resp-protocol/">
+<span class="md-ellipsis">
+    RESP Protocol (RESP2/RESP3)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/03-commands-and-data-structures/">
+<span class="md-ellipsis">
+    Commands &amp; Data Structures
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/04-memory-eviction-and-expiry/">
+<span class="md-ellipsis">
+    Memory, Eviction &amp; Expiry
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/05-persistence-rdb-aof/">
+<span class="md-ellipsis">
+    Persistence: RDB &amp; AOF
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/06-http-api-and-web-ui/">
+<span class="md-ellipsis">
+    HTTP API &amp; Web UI
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/07-build-configuration-and-execution/">
+<span class="md-ellipsis">
+    Build, Configuration &amp; Execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/08-testing/">
+<span class="md-ellipsis">
+    Testing
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/10-features/">
+<span class="md-ellipsis">
+    miniredis Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+<span class="md-ellipsis">
+    raft
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_5_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+            raft
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/01-theory/">
+<span class="md-ellipsis">
+    Theory: What Raft Is, Why It's Needed, Log Matching &amp; Leader Completeness
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/02-data-structures/">
+<span class="md-ellipsis">
+    Internal Data Structures &amp; Invariants
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/03-protocol-walkthrough/">
+<span class="md-ellipsis">
+    Protocol Walkthrough: Election, Replication, Snapshots, Membership
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference (every public &amp; internal function)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands &amp; Integration Guide
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-raft/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-ellipsis">
+    Go
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+            Go
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/10-syscalls-and-design-decisions/">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (Race Detector, pprof, Valgrind/perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-ellipsis">
+    Rust
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            Rust
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Deviations from the C Server
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (builds, profilers, leak checks)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#feature-table">
+<span class="md-ellipsis">
+      Feature table
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#compression-decompression-and-verification-verbs">
+<span class="md-ellipsis">
+      Compression, decompression, and verification verbs
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#engines-and-container-formats">
+<span class="md-ellipsis">
+      Engines and container formats
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#integrity-determinism-and-corruption-detection">
+<span class="md-ellipsis">
+      Integrity, determinism, and corruption detection
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#streaming-and-fast-paths">
+<span class="md-ellipsis">
+      Streaming and fast paths
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#limits-and-non-goals">
+<span class="md-ellipsis">
+      Limits and non-goals
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#compress-decompress-verify-flow">
+<span class="md-ellipsis">
+      Compress / decompress / verify flow
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/edit/main/docs/c-huffzip/11-features.md" title="Edit this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+</a>
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/raw/main/docs/c-huffzip/11-features.md" title="View source of this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+</a>
+<div><h1 id="features">Features</h1>
+<p><a href="../README.md">← Back to README</a></p>
+<p>huffzip is a lossless Huffman compressor CLI in C23 with SHA-256 verification (OpenSSL EVP), pluggable engines v1/v2/v3, and two self-contained <code>.huf</code> container formats (HUF1 and HUF2); for the design rationale read <a href="../00-architecture/">Architecture</a>, for the on-disk layout read <a href="../02-file-format/">File Format</a>, and for every function read the <a href="../04-function-reference/">Function Reference</a>.</p>
+<h2 id="feature-table">Feature table</h2>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>Where (file/entry point)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lossless compression</td>
+<td>Compresses one file into a self-contained <code>.huf</code> archive that restores the input byte-for-byte</td>
+<td><code>compress_file_with_engine()</code> in <code>src/compress.c</code>, <code>compress</code> dispatch in <code>src/main.c</code></td>
+</tr>
+<tr>
+<td>Decompression with format auto-detection</td>
+<td>Detects HUF1/HUF2 from the header magic, selects a compatible engine (auto) or rejects a mismatched explicit engine (strict CLI), and removes partial output on failure</td>
+<td><code>decompress_file_ex()</code> and <code>decompress_file_with_engine()</code> in <code>src/compress.c</code>, <code>read_header()</code> in <code>src/header.c</code></td>
+</tr>
+<tr>
+<td>Standalone verification</td>
+<td>Re-hashes an already-restored file against the archive header digest without decoding the payload</td>
+<td><code>verify_decompressed_file()</code> in <code>src/compress.c</code>, <code>verify</code> dispatch in <code>src/main.c</code></td>
+</tr>
+<tr>
+<td>SHA-256 integrity</td>
+<td>Pass 1 streams the input digest into the 48-byte header, and decompression/verification recompute it and compare in constant time</td>
+<td><code>analyze_input_file()</code> and <code>compute_file_sha256()</code> in <code>src/sha256.c</code>, <code>CRYPTO_memcmp</code> checks in <code>src/compress.c</code></td>
+</tr>
+<tr>
+<td>Two-pass 64 KiB streaming</td>
+<td>Reads the input once for frequencies, size, and hash, rewinds it, then streams the encoded payload in fixed 64 KiB chunks instead of loading the file whole</td>
+<td><code>IO_BUFFER_SIZE</code> in <code>include/huffzip.h</code>, <code>compress_file_with_engine()</code> in <code>src/compress.c</code></td>
+</tr>
+<tr>
+<td>Deterministic Huffman tree (HUF1)</td>
+<td>Builds the identical tree on every platform by ordering heap nodes on <code>(freq, id)</code> with unique monotonic ids, and stores codes as bit arrays of up to 255 bits</td>
+<td><code>build_huffman_tree()</code> and <code>generate_codes()</code> in <code>src/huffman.c</code></td>
+</tr>
+<tr>
+<td>Pluggable engine registry</td>
+<td>Registers, finds, lists, and defaults engines, rejects NULL/incomplete/duplicate/over-capacity registrations, lazily registers builtins idempotently, and compiles engines out with <code>-DENABLE_ENGINE_VN=0</code></td>
+<td><code>huff_register_engine()</code>, <code>huff_find_engine()</code>, <code>huff_default_engine()</code>, and <code>huff_print_engines()</code> in <code>src/engine.c</code>, engine switches in <code>include/huffzip.h</code></td>
+</tr>
+<tr>
+<td>Engine v1 (baseline, HUF1)</td>
+<td>The original bit-by-bit codec with a pointer-walking tree decoder, kept as the correctness reference</td>
+<td><code>ENGINE_V1</code> in <code>src/engine_v1.c</code></td>
+</tr>
+<tr>
+<td>Engine v2 (optimized, HUF1)</td>
+<td>Emits byte-identical HUF1 archives faster via a 4-way interleaved histogram, packed codes, a 64-bit accumulator bitstream, and a 12-bit lookup table with flat-array fallback</td>
+<td><code>ENGINE_V2</code>, <code>build_fast_codes()</code>, and <code>fill_lut()</code> in <code>src/engine_v2.c</code>, <code>analyze_input_file_v2()</code> in <code>src/sha256.c</code></td>
+</tr>
+<tr>
+<td>Engine v3 (canonical, HUF2)</td>
+<td>Caps code lengths at 56 bits with exact Kraft equality, assigns canonical codes, and decodes treelessly from code lengths via a 12-bit lookup table plus canonical range checks</td>
+<td><code>ENGINE_V3</code>, <code>build_canonical_table()</code>, and <code>limit_code_lengths()</code> in <code>src/engine_v3.c</code></td>
+</tr>
+<tr>
+<td>HUF1 container</td>
+<td>Shares the 48-byte fixed prefix, then stores ascending <code>(symbol, freq)</code> entries at 9 bytes each (<code>48 + 9N</code> total) so the decoder rebuilds the identical tree</td>
+<td><code>write_header()</code> and <code>read_header()</code> in <code>src/header.c</code></td>
+</tr>
+<tr>
+<td>HUF2 container</td>
+<td>Shares the same 48-byte fixed prefix, then stores a dense <code>code_lengths[256]</code> table (304 bytes total, or 48 bytes for an empty file) so decoding needs no tree</td>
+<td><code>huff_prepare_header()</code>, <code>write_header()</code>, and <code>read_header()</code> in <code>src/header.c</code></td>
+</tr>
+<tr>
+<td>Strict header validation</td>
+<td>Validates magic/version agreement, padding range, symbol count, count/size consistency, and each format's table rules (HUF1 ascending nonzero frequencies summing to <code>original_size</code>; HUF2 lengths at most 56, matching active count, and exact Kraft equality)</td>
+<td><code>read_header()</code>, <code>read_huf1_meta()</code>, and <code>read_huf2_meta()</code> in <code>src/header.c</code></td>
+</tr>
+<tr>
+<td>Pre-computed padding and clean-EOF audit</td>
+<td>Predicts padding and exact payload size before writing the header in one forward pass, cross-checks the flushed padding, and on decode requires exactly the recorded zero padding bits with no trailing bytes</td>
+<td><code>huff_prepare_header()</code> in <code>src/header.c</code>, <code>bitreader_verify_clean_eof()</code> in <code>src/bitstream.c</code>, <code>bitreader64_verify_clean_eof()</code> in <code>src/engine_v2.c</code></td>
+</tr>
+<tr>
+<td>Portable serialization</td>
+<td>Writes multi-byte integers with explicit shift/mask little-endian helpers (plus big-endian u64 for v2/v3 bitstream words), never by aliasing structs</td>
+<td><code>put_u16_le()</code>, <code>put_u64_le()</code>, <code>put_u64_be()</code> and getters in <code>src/util.c</code>, declared in <code>include/huffzip.h</code></td>
+</tr>
+<tr>
+<td>CLI engine selection and listing</td>
+<td>Accepts <code>-e</code>, <code>--engine</code>, and <code>--engine=NAME</code> before or after the subcommand, supports <code>engines</code>/<code>--list-engines</code>, <code>-h</code>/<code>--help</code>, and <code>--</code> to end flag parsing</td>
+<td><code>main()</code> and <code>print_usage()</code> in <code>src/main.c</code>, <code>huff_print_engines()</code> in <code>src/engine.c</code></td>
+</tr>
+<tr>
+<td>Interactive menu</td>
+<td>When run with no arguments (or <code>menu</code>), offers compress, decompress, verify, live engine switching, and exit, exiting cleanly on EOF</td>
+<td><code>run_interactive_menu()</code> in <code>src/main.c</code></td>
+</tr>
+<tr>
+<td>Failure cleanup and error discipline</td>
+<td>Rejects identical input/output paths, removes partial outputs on any failure, prints one <code>Error: …</code> line to stderr, and returns a nonzero exit without aborting on input errors</td>
+<td><code>compress_file_with_engine()</code> and <code>decompress_file_ex()</code> in <code>src/compress.c</code>, dispatch in <code>src/main.c</code></td>
+</tr>
+<tr>
+<td>Empty and single-symbol handling</td>
+<td>Compresses empty input as a metadata-only archive and gives a lone symbol the 1-bit code <code>0</code>, with bulk zero-bit fast paths in v2/v3</td>
+<td><code>generate_codes()</code> in <code>src/huffman.c</code>, <code>src/header.c</code>, <code>encode_single_symbol_fast()</code> in <code>src/engine_v2.c</code> and <code>src/fast_internal.h</code></td>
+</tr>
+<tr>
+<td>Portable build and test targets</td>
+<td>The Makefile auto-detects OpenSSL (<code>pkg-config</code>, then Homebrew prefixes, then bare <code>-lcrypto</code>) and provides unit, shell integration, sanitizer-stress, and separate <code>san</code>/<code>vg</code>/<code>perf-bin</code> diagnostic builds</td>
+<td><code>Makefile</code>, <code>tests/test_huffzip.sh</code>, <code>tests/stress_san.sh</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="compression-decompression-and-verification-verbs">Compression, decompression, and verification verbs</h2>
+<ul>
+<li><strong>Compress</strong> runs the shared container driver in <code>src/compress.c</code>: the selected engine analyzes the input, the header (including pre-computed padding) is written first, and the engine's encode callback streams the payload; on success it reports the engine, format, sizes, size ratio, and the original SHA-256.</li>
+<li><strong>Decompress</strong> validates the header, resolves the decoder against the detected format, streams the payload back out, audits the clean EOF inside the engine, then independently re-hashes the restored file and compares it with the header digest in constant time, removing the output if decoding or the hash check fails.</li>
+<li><strong>Verify</strong> reads only the archive header and hashes the restored file, so it can check a decompression result (or any file claiming to match an archive) without decoding anything.</li>
+<li>Exact command forms (including engine flags and the menu) are catalogued in <a href="../06-example-commands/">Example Commands</a>.</li>
+</ul>
+<h2 id="engines-and-container-formats">Engines and container formats</h2>
+<ul>
+<li>Engines are values of the <code>HuffEngine</code> type in <code>include/huffzip.h</code> (name, description, container format, and <code>analyze</code>/<code>encode_stream</code>/<code>decode_stream</code> callbacks) held in a registry capped at <code>MAX_ENGINES</code> (16) entries in <code>src/engine.c</code>, so a future engine plugs in by adding callbacks and one registration line without touching callers.</li>
+<li>The default engine is the newest registered one (v3, then v2, then the first registered fallback), and each builtin can be compiled out individually with <code>-DENABLE_ENGINE_V1=0</code>, <code>-DENABLE_ENGINE_V2=0</code>, or <code>-DENABLE_ENGINE_V3=0</code>; <code>main.c</code> fails cleanly if no engine remains registered.</li>
+<li>Engines v1 and v2 both speak HUF1 and emit byte-identical archives that cross-decompress (exercised in <code>tests/test_huffzip.sh</code>), while v3 speaks HUF2; decompression without an explicit <code>-e</code> auto-selects the newest engine for the detected format, an explicit mismatched <code>-e</code> on the CLI fails with guidance, and the interactive menu auto-switches instead.</li>
+<li>HUF1 stores the frequency table and rebuilds the deterministic <code>(freq, id)</code> tree to decode (including codes longer than 64 bits, which v2 falls back to full bit-array codes for), whereas HUF2 stores only code lengths, builds canonical tables from them, and never allocates a tree on decode; see <a href="../02-file-format/">File Format</a> for byte layouts.</li>
+</ul>
+<h2 id="integrity-determinism-and-corruption-detection">Integrity, determinism, and corruption detection</h2>
+<ul>
+<li>Determinism is load-bearing for HUF1: equal frequencies are broken by unique monotonic node ids (leaves use the byte value, internal nodes continue from 256), which makes the heap order total and the tree a pure function of the frequency table, identical across platforms and compilers.</li>
+<li>Header validation is strict in both formats before any payload is trusted: magic and version byte must agree, <code>padding_bits</code> must be 0–7, <code>symbol_count</code> must be at most 256 and consistent with <code>original_size</code>, an empty archive must have zero padding, HUF1 entries must be strictly ascending with nonzero overflow-checked frequencies summing exactly to <code>original_size</code>, and HUF2 lengths must be at most 56 with an active count matching <code>symbol_count</code> and exact Kraft equality (sum of <code>2^(56 − len)</code> equals <code>2^56</code>) for two or more symbols.</li>
+<li>Payload integrity is audited at stream end (exactly the header's padding count of zero bits remain and no trailing bytes follow) and by the end-to-end SHA-256 comparison, so mid-payload corruption, truncation, trailing garbage, dirty padding bits, and tampered restored files are all clean rejections rather than silent mis-decodes; the unit, integration, and sanitizer-stress suites in <code>tests/</code> cover these paths (see <a href="../07-test-cases-and-verification/">Test Cases &amp; Verification</a>).</li>
+</ul>
+<h2 id="streaming-and-fast-paths">Streaming and fast paths</h2>
+<ul>
+<li>Compression is two-pass streaming over a seekable input file with fixed 64 KiB buffers and alphabet-sized tables, so memory stays independent of input size; the analyze pass collects frequencies, total size, and the SHA-256 digest in a single read.</li>
+<li>Engine v2 accelerates the HUF1 hot paths with a 4-way interleaved histogram pass, L1-resident packed codes pushed through a register-local 64-bit MSB-aligned accumulator, a 4096-entry 12-bit lookup table for shallow codes, a contiguous flat-node fallback for longer codes, bulk refills in its 64-bit reader, and bulk zero-bit handling for single-symbol streams.</li>
+<li>Engine v3 reuses the v2-style 4-way analysis and 64-bit accumulator helpers (shared via <code>src/fast_internal.h</code> and <code>engine_v2.c</code> when either fast engine is enabled) but encodes canonical codes of at most 56 bits and decodes longer codes treelessly by comparing the peeked bits against per-length <code>first_code</code> ranges.</li>
+</ul>
+<h2 id="limits-and-non-goals">Limits and non-goals</h2>
+<ul>
+<li>High-entropy data gains nothing: random bytes already sit at 8 bits per symbol, so the archive is the payload plus header and still round-trips correctly; these accepted design limits are listed in §8 of <a href="../00-architecture/">Architecture</a>.</li>
+<li>Coding is per-symbol only, so repeated substrings are not exploited (that is LZ77's job in real codecs such as DEFLATE/gzip), and whole-bit code lengths leave up to roughly one bit per symbol versus entropy, which arithmetic coding would address and huffzip deliberately leaves out of scope (see §8 of <a href="../00-architecture/">Architecture</a>).</li>
+<li>Header overhead is fixed and unavoidable: HUF1 costs 48 bytes plus 9 bytes per distinct symbol and HUF2 costs 304 bytes for any non-empty file (48 bytes when empty), which can dwarf tiny inputs.</li>
+<li>Compression requires a seekable input file because Pass 2 rewinds the stream, so pipes and other non-seekable inputs fail cleanly; each invocation also handles exactly one input file and one output file.</li>
+<li>The SHA-256 digest stored in the header is an unkeyed integrity check for corruption detection, not encryption or access control, and any engine speaking the archive's format can decompress it.</li>
+<li>HUF2 code lengths are capped at <code>HUF2_MAX_CODE_BITS</code> (56) bits with Kraft equality restored by length limiting, and at least one engine must remain enabled at compile time or there is no default engine to run.</li>
+<li>Platform and build quirks, starting with the macOS OpenSSL header/library search failure and its four fixes, are collected in <a href="../10-known-issues/">Known Issues</a>.</li>
+</ul>
+<h2 id="compress-decompress-verify-flow">Compress / decompress / verify flow</h2>
+<pre class="mermaid"><code>flowchart TB
+    CLI["main.c: CLI or menu, optional -e engine"] --&gt; DESK{"Operation"}
+    subgraph COMPRESS["Compress"]
+        direction TB
+        C1["Pass 1: analyze in 64 KiB chunks<br/>freq[256] + original_size + SHA-256"] --&gt; C2["Build deterministic tree<br/>prepare header, padding, payload size"]
+        C2 --&gt; C3["Write 48 B header + codec_meta"]
+        C3 --&gt; C4["Pass 2: engine encode_stream<br/>v1/v2 HUF1 tree codes or v3 canonical codes"]
+        C4 --&gt; C5["Flush, cross-check padding<br/>archive .huf"]
+    end
+    subgraph DECOMPRESS["Decompress"]
+        direction TB
+        D1["read_header: strict validation<br/>detect HUF1 or HUF2 by magic"] --&gt; D2["Resolve engine: auto newest compatible<br/>or strict explicit, else clean failure"]
+        D2 --&gt; D3["Decode stream<br/>HUF1 rebuilds tree, HUF2 is treeless"]
+        D3 --&gt; D4["Clean-EOF audit:<br/>exact zero padding, no trailing bytes"]
+        D4 --&gt; D5["Re-hash restored file<br/>CRYPTO_memcmp vs header digest"]
+        D5 --&gt; D6{"Hash matches?"}
+        D6 --&gt;|yes| D7["Keep output, PASSED"]
+        D6 --&gt;|no| D8["Remove output, FAILED"]
+    end
+    subgraph VERIFY["Verify (no decoding)"]
+        direction TB
+        V1["read_header: strict validation"] --&gt; V2["compute_file_sha256 on restored file"]
+        V2 --&gt; V3{"CRYPTO_memcmp match?"}
+        V3 --&gt;|yes| V4["VERIFICATION SUCCEEDED"]
+        V3 --&gt;|no| V5["VERIFICATION FAILED"]
+    end
+    DESK --&gt;|compress| COMPRESS
+    DESK --&gt;|decompress| DECOMPRESS
+    DESK --&gt;|verify| VERIFY
+</code></pre>
+<p><a href="../README.md">← Back to README</a></p></div>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+</main>
+<footer class="md-footer">
+<nav aria-label="Footer" class="md-footer__inner md-grid">
+<a aria-label="Previous: Known Issues" class="md-footer__link md-footer__link--prev" href="../10-known-issues/">
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</div>
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Previous
+              </span>
+<div class="md-ellipsis">
+                Known Issues
+              </div>
+</div>
+</a>
+<a aria-label="Next: Architecture — a contributor's handbook" class="md-footer__link md-footer__link--next" href="../../c-miniredis/00-architecture/">
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Next
+              </span>
+<div class="md-ellipsis">
+                Architecture — a contributor's handbook
+              </div>
+</div>
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+</div>
+</a>
+</nav>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+<div class="md-copyright__highlight">
+      © 2025 <a href="https://github.com/abhishekghoshh" rel="noopener" target="_blank">Abhishek Ghosh</a>
+</div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/abhishekghoshh" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 480 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M186.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M480 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"></path></svg>
+</a>
+<a class="md-social__link" href="https://x.com/abhishek_ghoshh" rel="noopener" target="_blank" title="x.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253"></path></svg>
+</a>
+<a class="md-social__link" href="https://www.linkedin.com/in/abhishek-ghosh-220679132/" rel="noopener" target="_blank" title="www.linkedin.com">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5m282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<div class="md-progress" data-md-component="progress" role="progressbar"></div>
+<script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.tabs.sticky", "navigation.top", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.expand", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.share", "search.highlight", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+<script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+window.mermaidConfig = {default: {
+    startOnLoad: false
+}};</script></body>
+</html>

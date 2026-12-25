@@ -1,0 +1,1500 @@
+
+<!DOCTYPE html>
+
+<html class="no-js" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<link href="https://abhishekghoshh.github.io/low-level-projects/c-raft/11-features/" rel="canonical"/>
+<link href="../10-known-issues/" rel="prev"/>
+<link href="../../golang-http11_server/00-architecture/" rel="next"/>
+<link href="../../assets/images/favicon.png" rel="icon"/>
+<meta content="mkdocs-1.6.1, mkdocs-material-9.5.50" name="generator"/>
+<title>Features - Low-Level Projects</title>
+<link href="../../assets/stylesheets/main.a40c8224.min.css" rel="stylesheet"/>
+<link href="../../assets/stylesheets/palette.06af60db.min.css" rel="stylesheet"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&amp;display=fallback" rel="stylesheet"/>
+<style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+<script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+<meta content="website" property="og:type"/>
+<meta content="Features - Low-Level Projects" property="og:title"/>
+<meta content="None" property="og:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-raft/11-features.png" property="og:image"/>
+<meta content="image/png" property="og:image:type"/>
+<meta content="1200" property="og:image:width"/>
+<meta content="630" property="og:image:height"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/c-raft/11-features/" property="og:url"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Features - Low-Level Projects" name="twitter:title"/>
+<meta content="None" name="twitter:description"/>
+<meta content="https://abhishekghoshh.github.io/low-level-projects/assets/images/social/c-raft/11-features.png" name="twitter:image"/>
+</head>
+<body data-md-color-accent="purple" data-md-color-primary="teal" data-md-color-scheme="default" dir="ltr">
+<input autocomplete="off" class="md-toggle" data-md-toggle="drawer" id="__drawer" type="checkbox"/>
+<input autocomplete="off" class="md-toggle" data-md-toggle="search" id="__search" type="checkbox"/>
+<label class="md-overlay" for="__drawer"></label>
+<div data-md-component="skip">
+<a class="md-skip" href="#features">
+          Skip to content
+        </a>
+</div>
+<div data-md-component="announce">
+</div>
+<header class="md-header md-header--shadow md-header--lifted" data-md-component="header">
+<nav aria-label="Header" class="md-header__inner md-grid">
+<a aria-label="Low-Level Projects" class="md-header__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+<label class="md-header__button md-icon" for="__drawer">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"></path></svg>
+</label>
+<div class="md-header__title" data-md-component="header-title">
+<div class="md-header__ellipsis">
+<div class="md-header__topic">
+<span class="md-ellipsis">
+            Low-Level Projects
+          </span>
+</div>
+<div class="md-header__topic" data-md-component="header-topic">
+<span class="md-ellipsis">
+            
+              Features
+            
+          </span>
+</div>
+</div>
+</div>
+<form class="md-header__option" data-md-component="palette">
+<input aria-label="Switch to dark mode" class="md-option" data-md-color-accent="purple" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="default" id="__palette_0" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_1" hidden="" title="Switch to dark mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6m0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4M7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3"></path></svg>
+</label>
+<input aria-label="Switch to light mode" class="md-option" data-md-color-accent="lime" data-md-color-media="" data-md-color-primary="teal" data-md-color-scheme="slate" id="__palette_1" name="__palette" type="radio"/>
+<label class="md-header__button md-icon" for="__palette_0" hidden="" title="Switch to light mode">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3"></path></svg>
+</label>
+</form>
+<script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+<label class="md-header__button md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+</label>
+<div class="md-search" data-md-component="search" role="dialog">
+<label class="md-search__overlay" for="__search"></label>
+<div class="md-search__inner" role="search">
+<form class="md-search__form" name="search">
+<input aria-label="Search" autocapitalize="off" autocomplete="off" autocorrect="off" class="md-search__input" data-md-component="search-query" name="query" placeholder="Search" required="" spellcheck="false" type="text"/>
+<label class="md-search__icon md-icon" for="__search">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</label>
+<nav aria-label="Search" class="md-search__options">
+<a aria-label="Share" class="md-search__icon md-icon" data-clipboard="" data-clipboard-text="" data-md-component="search-share" href="javascript:void(0)" tabindex="-1" title="Share">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9a3 3 0 0 0-3 3 3 3 0 0 0 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.15c-.05.21-.08.43-.08.66 0 1.61 1.31 2.91 2.92 2.91s2.92-1.3 2.92-2.91A2.92 2.92 0 0 0 18 16.08"></path></svg>
+</a>
+<button aria-label="Clear" class="md-search__icon md-icon" tabindex="-1" title="Clear" type="reset">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"></path></svg>
+</button>
+</nav>
+<div class="md-search__suggest" data-md-component="search-suggest"></div>
+</form>
+<div class="md-search__output">
+<div class="md-search__scrollwrap" data-md-scrollfix="" tabindex="0">
+<div class="md-search-result" data-md-component="search-result">
+<div class="md-search-result__meta">
+            Initializing search
+          </div>
+<ol class="md-search-result__list" role="presentation"></ol>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="md-header__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+</nav>
+<nav aria-label="Tabs" class="md-tabs" data-md-component="tabs">
+<div class="md-grid">
+<ul class="md-tabs__list">
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../..">
+        
+  
+    
+  
+  Home
+
+      </a>
+</li>
+<li class="md-tabs__item md-tabs__item--active">
+<a class="md-tabs__link" href="../../c-allocator/00-architecture/">
+          
+  
+    
+  
+  C
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../golang-http11_server/00-architecture/">
+          
+  
+    
+  
+  Go
+
+        </a>
+</li>
+<li class="md-tabs__item">
+<a class="md-tabs__link" href="../../rust-http11_server/00-architecture/">
+          
+  
+    
+  
+  Rust
+
+        </a>
+</li>
+</ul>
+</div>
+</nav>
+</header>
+<div class="md-container" data-md-component="container">
+<main class="md-main" data-md-component="main">
+<div class="md-main__inner md-grid">
+<div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Navigation" class="md-nav md-nav--primary md-nav--lifted" data-md-level="0">
+<label class="md-nav__title" for="__drawer">
+<a aria-label="Low-Level Projects" class="md-nav__button md-logo" data-md-component="logo" href="../.." title="Low-Level Projects">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"></path></svg>
+</a>
+    Low-Level Projects
+  </label>
+<div class="md-nav__source">
+<a class="md-source" data-md-component="source" href="https://github.com/abhishekghoshh/low-level-projects" title="Go to repository">
+<div class="md-source__icon md-icon">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81"></path></svg>
+</div>
+<div class="md-source__repository">
+    GitHub
+  </div>
+</a>
+</div>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../..">
+<span class="md-ellipsis">
+    Home
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+<span class="md-ellipsis">
+    C
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_2">
+<span class="md-nav__icon md-icon"></span>
+            C
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="">
+<span class="md-ellipsis">
+    allocator
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_1">
+<span class="md-nav__icon md-icon"></span>
+            allocator
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/01-theory/">
+<span class="md-ellipsis">
+    Theory: memory concepts behind the allocator
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/02-design/">
+<span class="md-ellipsis">
+    Allocator design: arena + thread-local free-list heap
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/04-function-reference/">
+<span class="md-ellipsis">
+    Function reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/06-example-commands/">
+<span class="md-ellipsis">
+    Example commands &amp; usage
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test cases &amp; verification
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; performance diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — how to get started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/10-known-issues/">
+<span class="md-ellipsis">
+    Known issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-allocator/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_2" id="__nav_2_2_label" tabindex="">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_2">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_3" id="__nav_2_3_label" tabindex="">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_3_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_3">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--section md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_2_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="">
+<span class="md-ellipsis">
+    miniredis
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_2_4_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_4">
+<span class="md-nav__icon md-icon"></span>
+            miniredis
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/00-architecture/">
+<span class="md-ellipsis">
+    Architecture — a contributor's handbook
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/01-server-lifecycle-and-event-loop/">
+<span class="md-ellipsis">
+    Server Lifecycle &amp; Event Loop
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/02-resp-protocol/">
+<span class="md-ellipsis">
+    RESP Protocol (RESP2/RESP3)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/03-commands-and-data-structures/">
+<span class="md-ellipsis">
+    Commands &amp; Data Structures
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/04-memory-eviction-and-expiry/">
+<span class="md-ellipsis">
+    Memory, Eviction &amp; Expiry
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/05-persistence-rdb-aof/">
+<span class="md-ellipsis">
+    Persistence: RDB &amp; AOF
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/06-http-api-and-web-ui/">
+<span class="md-ellipsis">
+    HTTP API &amp; Web UI
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/07-build-configuration-and-execution/">
+<span class="md-ellipsis">
+    Build, Configuration &amp; Execution
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/08-testing/">
+<span class="md-ellipsis">
+    Testing
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../c-miniredis/10-features/">
+<span class="md-ellipsis">
+    miniredis Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+<input checked="" class="md-nav__toggle md-toggle" id="__nav_2_5" type="checkbox"/>
+<label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="">
+<span class="md-ellipsis">
+    raft
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="true" aria-labelledby="__nav_2_5_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_2_5">
+<span class="md-nav__icon md-icon"></span>
+            raft
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../01-theory/">
+<span class="md-ellipsis">
+    Theory: What Raft Is, Why It's Needed, Log Matching &amp; Leader Completeness
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../02-data-structures/">
+<span class="md-ellipsis">
+    Internal Data Structures &amp; Invariants
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../03-protocol-walkthrough/">
+<span class="md-ellipsis">
+    Protocol Walkthrough: Election, Replication, Snapshots, Membership
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference (every public &amp; internal function)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands &amp; Integration Guide
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (ASan/UBSan, Valgrind, perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Limitations
+  </span>
+</a>
+</li>
+<li class="md-nav__item md-nav__item--active">
+<input class="md-nav__toggle md-toggle" id="__toc" type="checkbox"/>
+<label class="md-nav__link md-nav__link--active" for="__toc">
+<span class="md-ellipsis">
+    Features
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<a class="md-nav__link md-nav__link--active" href="./">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#protocol-engine-features">
+<span class="md-ellipsis">
+      Protocol engine features
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#test-harness-features">
+<span class="md-ellipsis">
+      Test harness features
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#build-delivery-variants">
+<span class="md-ellipsis">
+      Build &amp; delivery variants
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#limits">
+<span class="md-ellipsis">
+      Limits
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+<span class="md-ellipsis">
+    Go
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_3">
+<span class="md-nav__icon md-icon"></span>
+            Go
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/10-syscalls-and-design-decisions/">
+<span class="md-ellipsis">
+    Unix Syscalls &amp; Design Decisions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-http11_server/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_3_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_3_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_3_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (Race Detector, pprof, Valgrind/perf)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../golang-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+<span class="md-ellipsis">
+    Rust
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_label" class="md-nav" data-md-level="1">
+<label class="md-nav__title" for="__nav_4">
+<span class="md-nav__icon md-icon"></span>
+            Rust
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_1" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+<span class="md-ellipsis">
+    HTTP/1.1 Server
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_1_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_1">
+<span class="md-nav__icon md-icon"></span>
+            HTTP/1.1 Server
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/01-architecture-and-lifecycle/">
+<span class="md-ellipsis">
+    Architecture &amp; Request Lifecycle
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/02-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/03-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/04-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/05-example-commands-and-api/">
+<span class="md-ellipsis">
+    Example Commands &amp; API
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/06-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/07-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/08-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/09-known-issues/">
+<span class="md-ellipsis">
+    Known Issues &amp; Deviations from the C Server
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-http11_server/10-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+<li class="md-nav__item md-nav__item--nested">
+<input class="md-nav__toggle md-toggle md-toggle--indeterminate" id="__nav_4_2" type="checkbox"/>
+<label class="md-nav__link" for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
+<span class="md-ellipsis">
+    HuffZip
+  </span>
+<span class="md-nav__icon md-icon"></span>
+</label>
+<nav aria-expanded="false" aria-labelledby="__nav_4_2_label" class="md-nav" data-md-level="2">
+<label class="md-nav__title" for="__nav_4_2">
+<span class="md-nav__icon md-icon"></span>
+            HuffZip
+          </label>
+<ul class="md-nav__list" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/00-architecture/">
+<span class="md-ellipsis">
+    Architecture
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/01-theory/">
+<span class="md-ellipsis">
+    Theory — What Huffman Coding Is, Why We Need It, and How It Works
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/02-file-format/">
+<span class="md-ellipsis">
+    Compressed Binary File Format (`.huf`)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/03-algorithm-walkthrough/">
+<span class="md-ellipsis">
+    Algorithm Walkthrough
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/04-function-reference/">
+<span class="md-ellipsis">
+    Function Reference
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/05-compilation-and-execution/">
+<span class="md-ellipsis">
+    Compilation &amp; Execution Instructions
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/06-example-commands/">
+<span class="md-ellipsis">
+    Example Commands
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/07-test-cases-and-verification/">
+<span class="md-ellipsis">
+    Test Cases &amp; Verification Script
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/08-memory-and-performance-diagnostics/">
+<span class="md-ellipsis">
+    Memory &amp; Performance Diagnostics (builds, profilers, leak checks)
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/09-contributing/">
+<span class="md-ellipsis">
+    Contributing — How to Get Started
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/10-known-issues/">
+<span class="md-ellipsis">
+    Known Issues
+  </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="../../rust-huffzip/11-features/">
+<span class="md-ellipsis">
+    Features
+  </span>
+</a>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc">
+<div class="md-sidebar__scrollwrap">
+<div class="md-sidebar__inner">
+<nav aria-label="Table of contents" class="md-nav md-nav--secondary">
+<label class="md-nav__title" for="__toc">
+<span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+<ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
+<li class="md-nav__item">
+<a class="md-nav__link" href="#protocol-engine-features">
+<span class="md-ellipsis">
+      Protocol engine features
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#test-harness-features">
+<span class="md-ellipsis">
+      Test harness features
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#build-delivery-variants">
+<span class="md-ellipsis">
+      Build &amp; delivery variants
+    </span>
+</a>
+</li>
+<li class="md-nav__item">
+<a class="md-nav__link" href="#limits">
+<span class="md-ellipsis">
+      Limits
+    </span>
+</a>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+<div class="md-content" data-md-component="content">
+<article class="md-content__inner md-typeset">
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/edit/main/docs/c-raft/11-features.md" title="Edit this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M10 20H6V4h7v5h5v3.1l2-2V8l-6-6H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h4zm10.2-7c.1 0 .3.1.4.2l1.3 1.3c.2.2.2.6 0 .8l-1 1-2.1-2.1 1-1c.1-.1.2-.2.4-.2m0 3.9L14.1 23H12v-2.1l6.1-6.1z"></path></svg>
+</a>
+<a class="md-content__button md-icon" href="https://github.com/abhishekghoshh/low-level-projects/raw/main/docs/c-raft/11-features.md" title="View source of this page">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17 18c.56 0 1 .44 1 1s-.44 1-1 1-1-.44-1-1 .44-1 1-1m0-3c-2.73 0-5.06 1.66-6 4 .94 2.34 3.27 4 6 4s5.06-1.66 6-4c-.94-2.34-3.27-4-6-4m0 6.5a2.5 2.5 0 0 1-2.5-2.5 2.5 2.5 0 0 1 2.5-2.5 2.5 2.5 0 0 1 2.5 2.5 2.5 2.5 0 0 1-2.5 2.5M9.27 20H6V4h7v5h5v4.07c.7.08 1.36.25 2 .49V8l-6-6H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h4.5a8.2 8.2 0 0 1-1.23-2"></path></svg>
+</a>
+<div><h1 id="features">Features</h1>
+<p><a href="../README.md">← Back to README</a></p>
+<p>This page inventories only what exists in <code>c/raft</code> today — the Raft protocol engine in <code>src/</code> behind the contract in <code>include/raft/raft.h</code>, and the verification harness in <code>tests/test_raft.c</code> plus <code>tools/raft_inspector.html</code> that exercises it — counted below as 24 features (12 protocol-engine, 11 test-harness, and 1 build/delivery entry), with rationale in <a href="../00-architecture/">Architecture</a>, flow detail in the <a href="../03-protocol-walkthrough/">Protocol Walkthrough</a>, and known limits deferred to <a href="../10-known-issues/">Known Issues &amp; Limitations</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>What it does</th>
+<th>Where (module/entry point)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Leader elections &amp; terms</td>
+<td>Follower/candidate/leader roles with monotonic terms, self-vote persisted before solicitation, joint-aware majority promotion, instant step-down on higher terms</td>
+<td><code>src/raft_core.c</code> — <code>start_election()</code>, <code>become_follower()</code>, <code>raft_handle_request_vote_response()</code></td>
+</tr>
+<tr>
+<td>Virtual-time ticking &amp; heartbeats</td>
+<td>The engine's only clock is explicit elapsed time: followers campaign on election silence, leaders broadcast heartbeats on interval, with engine defaults when timeouts/batch sizes are zero</td>
+<td><code>src/raft_core.c</code> — <code>raft_tick()</code>; defaults in <code>raft_config_t</code> (<code>include/raft/raft.h</code>)</td>
+</tr>
+<tr>
+<td>Persist-before-ack voting</td>
+<td>RequestVote grants require the section 5.4.1 up-to-date log test, voter status, and one vote per term, and the vote is durable before a true reply leaves</td>
+<td><code>src/raft_core.c</code> — <code>raft_handle_request_vote()</code></td>
+</tr>
+<tr>
+<td>AppendEntries replication</td>
+<td>Log-matching merge with conflict-hint backtracking, an in-flight record that translates bare success replies into exact <code>matchIndex</code>, immediate broadcast on propose, pipelining to lagging peers, and a per-RPC entry cap</td>
+<td><code>src/raft_core.c</code> — <code>raft_propose()</code>, <code>send_peer_replication()</code>, <code>raft_handle_append_entries()</code>, <code>raft_handle_append_entries_response()</code>; <code>src/raft_log.c</code></td>
+</tr>
+<tr>
+<td>Quorum commit &amp; ordered apply</td>
+<td><code>commitIndex</code> advances only to a quorum-held current-term index (prior terms commit indirectly beneath it), then entries apply in order exactly once</td>
+<td><code>src/raft_core.c</code> — <code>advance_commit_index()</code>, <code>apply_committed()</code>; <code>src/raft_membership.c</code> — <code>raft_membership_commit_index()</code></td>
+</tr>
+<tr>
+<td>Joint-consensus membership</td>
+<td><code>C_old,new</code> governs with dual majorities from the moment the joint entry is appended, then finalizes to <code>C_new</code> alone once the joint entry commits; overlapping changes are rejected</td>
+<td><code>src/raft_core.c</code> — <code>raft_change_membership()</code>; <code>src/raft_membership.c</code> — <code>raft_membership_has_quorum()</code></td>
+</tr>
+<tr>
+<td>Local log compaction</td>
+<td>Caller-built snapshot through an applied index is persisted (with current membership) and retained for lagging followers before the log prefix is discarded</td>
+<td><code>src/raft_core.c</code> — <code>raft_compact_log()</code>; <code>src/raft_log.c</code> — <code>raft_log_compact()</code></td>
+</tr>
+<tr>
+<td>InstallSnapshot catch-up</td>
+<td>A peer stranded at or below the leader's compaction boundary receives the retained snapshot, reassembles arbitrary chunkings, compacts keeping any term-matching suffix, restores the state machine, and resumes from boundary+1</td>
+<td><code>src/raft_core.c</code> — <code>raft_handle_install_snapshot()</code>, <code>raft_handle_install_snapshot_response()</code>, <code>send_peer_replication()</code></td>
+</tr>
+<tr>
+<td>Snapshot staging epochs</td>
+<td>Inbound reassembly is bound to one <code>(leader_id, leader_term, last_included_index/term)</code> epoch opened at offset 0 and kept separate from the installed snapshot, so mid-chunk leader changes, retries, and gaps cannot splice or clobber state</td>
+<td><code>src/raft_core.c</code> — <code>reset_snapshot_staging()</code>, <code>raft_handle_install_snapshot()</code>; fields in <code>src/raft_internal.h</code></td>
+</tr>
+<tr>
+<td>Persist-failure rollback</td>
+<td>A failing <code>persist_*</code> hook aborts the step with <code>RAFT_ERR_IO</code> and undoes the volatile mutation — hard state, proposed entry, AppendEntries merge tail (via a deep-copied undo snapshot), and joint config — instead of leaking it</td>
+<td><code>src/raft_core.c</code> — <code>raft_handle_append_entries()</code>, <code>raft_propose()</code>, <code>raft_change_membership()</code>, vote paths</td>
+</tr>
+<tr>
+<td>Crash-recovery hydration</td>
+<td>A fresh node replays durable term/vote, snapshot boundary and config, and the log suffix without re-persisting, restarting <code>commitIndex</code>/<code>lastApplied</code> conservatively at the snapshot boundary</td>
+<td><code>src/raft_core.c</code> — <code>raft_recover_state()</code></td>
+</tr>
+<tr>
+<td><code>raft_env_t</code> caller boundary</td>
+<td>All side effects (persist, apply/restore, send hooks) leave through one callback table with an opaque <code>ctx</code>; any hook may be NULL for a pure in-memory state machine, and observability getters tolerate a NULL node</td>
+<td><code>include/raft/raft.h</code> — <code>raft_env_t</code>, <code>raft_get_role()</code>/<code>raft_get_current_term()</code>/<code>raft_get_commit_index()</code>/<code>raft_get_leader_id()</code></td>
+</tr>
+<tr>
+<td>Deterministic simulation clusters</td>
+<td>Whole multi-node clusters run over a FIFO batch transport with deep-copied RPC payloads and a virtual clock, so partitions, snapshots, membership changes, and crashes reproduce byte-for-byte, with the safety oracle checked after every step</td>
+<td><code>tests/test_raft.c</code> — <code>sim_cluster_t</code>, <code>sim_advance()</code>, <code>sim_deliver_all()</code></td>
+</tr>
+<tr>
+<td>Partition, loss &amp; crash switches</td>
+<td>A symmetric <code>blocked[a][b]</code> partition matrix, per-node alive flags, drop-all-appends/drop-all-votes switches, and WAL/snapshot mirrors that let scenarios crash a node and recover it from durable state alone</td>
+<td><code>tests/test_raft.c</code> — <code>set_partition()</code>, <code>sim_crash_node()</code>, <code>sim_recover_node()</code></td>
+</tr>
+<tr>
+<td>Per-step safety oracle</td>
+<td>Election Safety, State Machine Safety/Log Matching against a pinned committed-entry table, Leader Completeness (including snapshot boundaries), and applied-payload agreement are asserted continuously, not just at scenario end</td>
+<td><code>tests/test_raft.c</code> — <code>assert_raft_safety_invariants()</code>, <code>sim_assert_safety_invariants()</code></td>
+</tr>
+<tr>
+<td>SplitMix64 PRNG fault loop</td>
+<td>Three seeded 300-step runs on five nodes shuffle batches with Fisher-Yates, drop messages, propose on the leader, and crash/recover leaders while asserting every fault counter actually fired</td>
+<td><code>tests/test_raft.c</code> — <code>test_sim_prng_fault_injection()</code>, <code>sim_deliver_faulty()</code></td>
+</tr>
+<tr>
+<td>Seeded jittered fault sweep</td>
+<td>A bounded (4096-entry) jittered queue injects drops, reorder delay, duplication, leader crashes with timed recovery, and minority partitions, checking safety per step and convergence only after a fault-free drain</td>
+<td><code>tests/test_raft.c</code> — <code>sim_fault_step()</code>, <code>sim_fault_run_single_seed()</code>, <code>test_fault_injection_seed_sweep()</code></td>
+</tr>
+<tr>
+<td>Environment-tunable sweep budgets</td>
+<td>Start seed, seed count, steps, overflow-drop/warning budgets, strictness, suite name, and summary path are all env-overridable, with overflow warnings emitted up to a cap and then suppressed-but-counted</td>
+<td><code>tests/test_raft.c</code> — <code>sim_env_u64()</code>/<code>sim_env_bool()</code>, <code>RAFT_FUZZ_*</code> variables in <code>test_fault_injection_seed_sweep()</code></td>
+</tr>
+<tr>
+<td>Wire codecs (test harness)</td>
+<td>Encode/decode/clone pairs for all six RPC types (RequestVote, AppendEntries, InstallSnapshot, each request and response), proving payloads survive independently of the source holder</td>
+<td><code>tests/test_raft.c</code> — <code>sim_msg_encode_*()</code>/<code>sim_msg_decode_*()</code>, <code>test_wire_codecs_round_trip()</code></td>
+</tr>
+<tr>
+<td>Cloning &amp; exact framing</td>
+<td>Every queued message is deep-copied on encode/clone so delayed, reordered, or duplicated copies never alias live engine buffers, and trailing-garbage blobs are rejected without leaking the partial decode</td>
+<td><code>tests/test_raft.c</code> — <code>sim_msg_clone()</code>, <code>sim_decoded_append_free()</code>/<code>sim_decoded_snapshot_free()</code></td>
+</tr>
+<tr>
+<td>JSON fuzz summaries</td>
+<td>Each sweep prints a human <code>[raft-fuzz]</code> line and a structured <code>[raft-fuzz-json]</code> object to stdout and, when configured, writes the same object to a summary file for tooling</td>
+<td><code>tests/test_raft.c</code> — <code>sim_write_fuzz_json_object()</code>, <code>RAFT_FUZZ_SUMMARY_JSON</code></td>
+</tr>
+<tr>
+<td>One-command replay</td>
+<td>A sweep failure prints the failing seed/step/sequence/phase and assertion location, plus a ready-to-paste single-seed rerun; CMake exposes the same replay as a named CTest entry</td>
+<td><code>tests/test_raft.c</code> — <code>[raft-fuzz-fail]</code>/<code>[raft-fuzz-replay]</code> output; <code>CMakeLists.txt</code> — <code>raft_replay_seed</code></td>
+</tr>
+<tr>
+<td>Fuzz inspector UI</td>
+<td>A standalone page loads summary JSON/JSONL files (or a built-in sample abort run), shows KPI cards and fault-ratio bars, tabulates runs, filters traces, scrubs JSONL events, and builds/copies the replay command for a chosen test binary</td>
+<td><code>tools/raft_inspector.html</code></td>
+</tr>
+<tr>
+<td>Build &amp; diagnostic variants</td>
+<td>Makefile (primary) and CMake (secondary) build the same static library and test binary, with per-variant sanitizer/Valgrind/perf objects and CTest smoke, nightly-fuzz, and replay suites feeding the inspector JSON</td>
+<td><code>Makefile</code> — <code>san</code>/<code>vg</code>/<code>perf-bin</code>/<code>stress-san</code>; <code>CMakeLists.txt</code> — <code>raft_smoke</code>/<code>raft_nightly_fuzz</code>/<code>raft_replay_seed</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="protocol-engine-features">Protocol engine features</h2>
+<p>The engine is a pure C23 protocol state machine: no sockets, no file formats, no threads, and no internal clock — time enters through <code>raft_tick()</code>, RPCs through <code>raft_handle_*()</code> entry points, and every side effect leaves through the caller-supplied <code>raft_env_t</code> table, as laid out in <a href="../00-architecture/">Architecture</a> section 1 and section 5.</p>
+<p>Elections follow paper section 5.2 and section 5.4.1: silence reaching <code>election_timeout_ms</code> triggers <code>start_election()</code>, which bumps the term, persists a self-vote before any RPC leaves, and either promotes a single-voter candidate immediately or solicits RequestVotes; a joint-aware majority (both <code>C_old</code> and <code>C_new</code> while joint) promotes the candidate, resets every peer to <code>nextIndex = lastLogIndex + 1</code> / <code>matchIndex = 0</code>, and broadcasts an immediate heartbeat, while any higher term seen anywhere demotes the node instantly via <code>become_follower()</code>.</p>
+<p>Replication centers on log matching (section 5.3): <code>raft_propose()</code> appends and persists on the leader, then broadcasts immediately rather than heartbeat-paced, in slices capped by <code>max_entries_per_rpc</code> (64 by default when zero), and followers verify <code>prev_log_index</code>/<code>prev_log_term</code>, truncate any conflicting suffix, persist, and only then reply success — the section 5.1 persist-before-ack rule applied uniformly, including to vote grants.</p>
+<p>Two leader-side mechanisms keep that pipeline exact and fast: each peer carries an in-flight record of the last sent <code>(prev_log_index, entry_count)</code> so a bare success reply converts to <code>matchIndex = prev + count</code> without guessing (pipelining the next batch immediately if the follower is still behind), and mismatch replies carry conflict hints — the conflicting term and its first local index — so <code>nextIndex</code> jumps straight to the retry point instead of backing down one entry per round trip.</p>
+<p>Commit follows section 5.4.2 in <code>advance_commit_index()</code>: the leader moves <code>commitIndex</code> only to a quorum-held index whose entry belongs to its own current term (older entries commit indirectly underneath, and a single-voter leader commits synchronously inside <code>raft_propose()</code>), after which <code>apply_committed()</code> delivers entries to <code>apply_entry</code> in index order, each exactly once, with <code>lastApplied</code> advancing only on success — while followers advance to <code>min(leader_commit, lastIndex)</code> and apply the same way.</p>
+<p>Membership changes implement joint consensus (section 6) in <code>raft_change_membership()</code>: the leader switches to <code>C_old,new</code> locally at append time (dual majorities are strictly conservative, so this is safe before commit), replicates the <code>CONFIG_JOINT</code> entry until a majority of both sets holds it, then appends <code>CONFIG_FINAL</code> and switches to <code>C_new</code> alone, with followers adopting each config as the corresponding entry arrives/commits and any overlapping change rejected as <code>RAFT_ERR_CONFIG_IN_PROGRESS</code>.</p>
+<p>Compaction and catch-up implement section 7 on both sides: <code>raft_compact_log()</code> refuses indices past <code>lastApplied</code> or already discarded, persists the caller's snapshot bytes with the current membership first, retains a copy for onward serving, and only then drops the prefix via <code>raft_log_compact()</code> over absolute indices (<code>base_index = snap_index + 1</code>); a lagging peer whose <code>nextIndex</code> has fallen to the boundary instead receives that retained snapshot through InstallSnapshot.</p>
+<p>Staging epochs harden the receiving side beyond the plain paper flow: inbound chunks accumulate in a staging buffer (<code>snap_buf*</code>) that is valid only while a transfer is active and only for the <code>(leader_id, leader_term, last_included_index/term)</code> epoch opened at offset 0, so continuations must match that epoch exactly and be contiguous (<code>offset == staged length</code> appends, a gap or a foreign leader's mid-chunk tail is rejected, a retry at offset 0 resets cleanly, and a continuation after <code>done</code> finds no active epoch), while the completed installed snapshot (<code>installed_snap*</code>) is replaced only when a transfer completes and survives any discarded staging.</p>
+<p>Rollback closes the failure path the tests inject directly: because persist hooks must be durable before <code>RAFT_OK</code>, a mid-operation <code>RAFT_ERR_IO</code> undoes the volatile mutation just made — hard state commits only after a successful persist so no term/vote leaks, <code>raft_propose</code> drops its just-appended entry, the AppendEntries merge restores its pre-merge tail from a deep-copied undo snapshot, and a joint-membership change rolls entry and config back together — with scenarios 39–42 in <code>tests/test_raft.c</code> pinning each of these paths, and the one uncoverable window (a persist that half-writes) documented in <a href="../10-known-issues/">Known Issues &amp; Limitations</a>.</p>
+<p>Recovery is the mirror image: <code>raft_recover_state()</code> hydrates a freshly created follower from durable term/vote, snapshot boundary and snapshot config, and the persisted log suffix without re-persisting anything, restarting <code>commitIndex</code>/<code>lastApplied</code> at the snapshot boundary so everything above must re-earn commit under the next leader, and it must be called exactly once before any tick or RPC.</p>
+<pre class="mermaid"><code>flowchart TD
+    TICK["raft_tick<br/>virtual time only"] --&gt; CORE["src/raft_core.c<br/>roles · elections · replication · snapshots"]
+    RPC["raft_handle_* RPCs"] --&gt; CORE
+    CORE --&gt; LOG["src/raft_log.c<br/>absolute-index log + compaction<br/>raft_log_append / truncate_from / compact"]
+    CORE --&gt; MEM["src/raft_membership.c<br/>C_old / C_new dual quorums<br/>has_quorum / commit_index"]
+    CORE --&gt;|"persist_* durable first"| ENV["raft_env_t caller hooks<br/>storage · state machine · transport"]
+    CORE --&gt;|"send_* (borrowed buffers)"| TRANS["caller-queued RPCs"]
+    SIM["tests/test_raft.c<br/>sim_cluster_t + seeded sweep"] --&gt; CORE
+    SIM --&gt;|"further reading"| DOCS["docs/03-protocol-walkthrough.md"]
+</code></pre>
+<h2 id="test-harness-features">Test harness features</h2>
+<p>The harness is one binary (<code>tests/test_raft.c</code>, run identically by <code>make test</code>, <code>make test-unit</code>, <code>make test-full</code>, and the CMake <code>raft_protocol_tests</code> entry) whose scenarios are the feature proof: <code>main()</code> runs single-node unit checks first, then deterministic multi-node simulations — split-vote convergence, conflict backtracking, InstallSnapshot catch-up, joint-consensus membership, committed-entries-survive-leader-crashes, partitioned-leader exclusion, recovered-stale-WAL overwrite (by AppendEntries and by snapshot), and the snapshot staging-epoch companions — and finally the wire-codec round-trips and the seeded fault sweep, ending with <code>All Raft unit + deterministic multi-node simulation and PRNG fault tests passed.</code> on success, as catalogued in <a href="../07-test-cases-and-verification/">Test Cases &amp; Verification</a>.</p>
+<p>Determinism is structural rather than aspirational: <code>sim_cluster_t</code> delivers deep-copied RPCs in FIFO batches under a virtual clock advanced only by <code>raft_tick()</code> inside <code>sim_advance()</code>, partitions are a symmetric <code>blocked[a][b]</code> matrix (<code>set_partition()</code>), message-loss switches (<code>drop_all_appends</code>, <code>drop_all_votes</code>) and per-node alive flags model isolation and crashes, and WAL/snapshot mirrors per node let <code>sim_crash_node()</code>/<code>sim_recover_node()</code> destroy and rebuild a node from durable state alone — with the batch drain guard-capped at 4096 rounds so a livelock fails instead of hanging.</p>
+<p>The safety oracle runs after every simulation step (<code>assert_raft_safety_invariants()</code> inside <code>sim_advance()</code>, extended by <code>sim_assert_safety_invariants()</code> for the fault paths): Election Safety (at most one leader per term), State Machine Safety and Log Matching (every node's WAL at or below its <code>commitIndex</code> agrees in term and payload with the first committed observation pinned in the oracle's <code>committed_log</code> table), Leader Completeness (section 5.4 — a new leader's log, or its snapshot below the compaction boundary, must contain every previously committed entry), and applied-payload prefix agreement across nodes.</p>
+<p>Fault injection exists at two generations: the scenario-level loop <code>test_sim_prng_fault_injection()</code> drives three SplitMix64 seeds × 300 steps on five nodes with Fisher-Yates-shuffled batches at 15% loss (<code>sim_deliver_faulty()</code>), leader proposals every 5th step, leader crashes every 37 steps that never break the 3-node majority, and coin-flip WAL recovery, asserting every fault counter be non-zero so silent loss of injection fails loudly; the seeded sweep <code>test_fault_injection_seed_sweep()</code> generalizes this through <code>sim_fault_step()</code> — one SplitMix64 stream drives 12% drops, up to 75 ms reorder jitter, 4% duplication, leader crashes (1.5% per tick, at most one concurrent, 150 ms restart delay), and symmetric minority partitions (2.5% per step) over a bounded 4096-capped jittered queue whose overflows are counted — checking safety per step (config entries excluded, since membership travels outside entry payloads) and requiring convergence only after heal-and-drain via <code>sim_assert_post_drain_convergence()</code>.</p>
+<p>The sweep is environment-tuned, not recompiled: <code>RAFT_FUZZ_START</code> (default 1000), <code>RAFT_FUZZ_SEEDS</code> (16), <code>RAFT_FUZZ_STEPS</code> (200), <code>RAFT_FUZZ_MAX_OVERFLOW_DROPS</code> (256) and <code>RAFT_FUZZ_MAX_OVERFLOW_WARNINGS</code> (8), <code>RAFT_FUZZ_STRICT_OVERFLOW</code> (true), <code>RAFT_FUZZ_SUITE</code>, and <code>RAFT_FUZZ_SUMMARY_JSON</code> are read through <code>sim_env_u64()</code>/<code>sim_env_bool()</code>, and CMake presets the same variables for its <code>raft_smoke</code> (start 1000, 16 seeds × 200 steps, strict), <code>raft_nightly_fuzz</code> (start 10000, 1024 seeds × 400 steps, advisory, 1800 s timeout), and <code>raft_replay_seed</code> (single seed from <code>RAFT_REPLAY_SEED</code>/<code>RAFT_REPLAY_STEPS</code>) CTest entries, with sanitizer options scoped to the test target only.</p>
+<p>Wire codecs belong to the harness, not the engine (the engine has no wire format — see <a href="../00-architecture/">Architecture</a> section 7): <code>sim_msg_encode_*()</code>/<code>sim_msg_decode_*()</code> pairs serialize all six RPC structs into deep-copied blobs so delayed, reordered, or duplicated deliveries never alias the leader's borrowed buffers, <code>test_wire_codecs_round_trip()</code> proves each survives encode→clone→clear-source→decode byte-exactly (including AppendEntries conflict hints and entry payloads), and a trailing-garbage blob is rejected on exact framing with the partial decode freed rather than leaked — so the fault paths exercise the same handlers over real bytes as the FIFO path.</p>
+<p>JSON summaries close the loop to tooling: <code>sim_write_fuzz_json_object()</code> always prints the human <code>[raft-fuzz]</code> line and the structured <code>[raft-fuzz-json]</code> object (suite, status, failing seed/step/sequence/phase and assertion file/line/expression on failure, start seed, seeds × steps, strict-overflow budgets, warning counts, and totals for drops, overflow drops, reordered, crashes, and partitions) and also writes that object to <code>RAFT_FUZZ_SUMMARY_JSON</code> when set — by default under <code>build-cmake/raft_fuzz_artifacts/</code> for the CMake suites — while any failure additionally prints <code>[raft-fuzz-fail]</code> diagnostics and a <code>[raft-fuzz-replay] RAFT_FUZZ_START=&lt;seed&gt; RAFT_FUZZ_SEEDS=1 &lt;test_binary&gt;</code> line, reproduced here in the form the inspector generates:</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-0-1" id="__codelineno-0-1" name="__codelineno-0-1"></a><span class="nv">RAFT_FUZZ_START</span><span class="o">=</span><span class="m">1007</span><span class="w"> </span><span class="nv">RAFT_FUZZ_SEEDS</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="nv">RAFT_FUZZ_STEPS</span><span class="o">=</span><span class="m">200</span><span class="w"> </span>./build/test_raft
+</code></pre></div>
+<p>The inspector at <code>tools/raft_inspector.html</code> is a standalone Materialize page (CDN stylesheet/script, so serve it locally over <code>127.0.0.1</code> as its own panel shows) that accepts summary <code>.json</code> files and <code>[raft-fuzz-json]</code>/JSONL trace files by drag-and-drop or picker, parses a single summary object or line-prefixed records into runs and traces (including bare <code>RAFT_FUZZ_START=</code> replay lines), and renders KPI cards (seeds, drops, overflow drops, crashes/partitions), fault-ratio bars, a failure banner with seed/step/phase/assertion location, a filterable runs table, and a trace scrubber slider — with a binary-path field driving the generated replay command, a copy-to-clipboard button, and a built-in sample abort run so the page is demoable without a prior sweep.</p>
+<div class="highlight"><pre><span></span><code><a href="#__codelineno-1-1" id="__codelineno-1-1" name="__codelineno-1-1"></a>python3<span class="w"> </span>-m<span class="w"> </span>http.server<span class="w"> </span><span class="m">8080</span><span class="w"> </span>--bind<span class="w"> </span><span class="m">127</span>.0.0.1
+<a href="#__codelineno-1-2" id="__codelineno-1-2" name="__codelineno-1-2"></a><span class="c1"># open http://127.0.0.1:8080/c/raft/tools/raft_inspector.html</span>
+</code></pre></div>
+<pre class="mermaid"><code>flowchart LR
+    SEED["RAFT_FUZZ_START seed<br/>one SplitMix64 stream"] --&gt; STEP["sim_fault_step<br/>tick · deliver due · crash leader?<br/>partition? · queue (cap 4096)"]
+    STEP --&gt; ORACLE{"sim_assert_safety_invariants<br/>election · log matching<br/>leader completeness"}
+    ORACLE --&gt;|"pass"| NEXT["next step / next seed"]
+    ORACLE --&gt;|"fail"| FAIL["[raft-fuzz-fail]<br/>seed · step · seq · expr · file:line"]
+    FAIL --&gt; REPLAY["[raft-fuzz-replay]<br/>RAFT_FUZZ_START=seed RAFT_FUZZ_SEEDS=1"]
+    NEXT --&gt; SUM["[raft-fuzz] + [raft-fuzz-json]<br/>stdout summary"]
+    SUM --&gt; FILE["RAFT_FUZZ_SUMMARY_JSON<br/>build-cmake/raft_fuzz_artifacts/*.json"]
+    FILE --&gt; INSPECT["raft_inspector.html<br/>KPIs · ratios · runs · replay cmd"]
+    SUM --&gt; INSPECT
+</code></pre>
+<h2 id="build-delivery-variants">Build &amp; delivery variants</h2>
+<p>Both drivers build the identical three engine sources and the identical test binary with the strict C23 warning set — the <code>Makefile</code> as primary (<code>build/libraft.a</code> plus <code>build/test_raft</code>, with <code>test</code>/<code>test-unit</code>/<code>test-full</code> as aliases for the one suite binary) and <code>CMakeLists.txt</code> as secondary (CTest <code>raft_protocol_tests</code> for the plain suite, <code>raft_smoke</code>/<code>raft_nightly_fuzz</code>/<code>raft_replay_seed</code> for the env-preset sweeps above) — and the Makefile additionally builds never-mixed diagnostic variants (<code>make san</code> ASan/UBSan, <code>make vg</code> for Valgrind/<code>leaks</code>, <code>make perf-bin</code> for perf) under per-variant object dirs and runs <code>make stress-san</code> over the sim suite, per <a href="../07-test-cases-and-verification/">Test Cases &amp; Verification</a> section 1 and docs/08.</p>
+<h2 id="limits">Limits</h2>
+<p>The limits of every feature above — caller-owned election-timeout randomization and the split-vote livelock it prevents, the absent wire format/transport/storage backend, membership tracked via config snapshots rather than entry payloads (and the InstallSnapshot gap that creates), no linearizable reads, single-threaded-per-node use, whole-buffer snapshot sending, the persist-rollback caveat, and the harness's own batch-synchronous transport — are catalogued with rationale and fix directions in <a href="../10-known-issues/">Known Issues &amp; Limitations</a>, which is authoritative where this inventory and that page disagree.</p></div>
+</article>
+</div>
+<script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+</div>
+<button class="md-top md-icon" data-md-component="top" hidden="" type="button">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
+  Back to top
+</button>
+</main>
+<footer class="md-footer">
+<nav aria-label="Footer" class="md-footer__inner md-grid">
+<a aria-label="Previous: Known Issues &amp; Limitations" class="md-footer__link md-footer__link--prev" href="../10-known-issues/">
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"></path></svg>
+</div>
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Previous
+              </span>
+<div class="md-ellipsis">
+                Known Issues &amp; Limitations
+              </div>
+</div>
+</a>
+<a aria-label="Next: Architecture" class="md-footer__link md-footer__link--next" href="../../golang-http11_server/00-architecture/">
+<div class="md-footer__title">
+<span class="md-footer__direction">
+                Next
+              </span>
+<div class="md-ellipsis">
+                Architecture
+              </div>
+</div>
+<div class="md-footer__button md-icon">
+<svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"></path></svg>
+</div>
+</a>
+</nav>
+<div class="md-footer-meta md-typeset">
+<div class="md-footer-meta__inner md-grid">
+<div class="md-copyright">
+<div class="md-copyright__highlight">
+      © 2025 <a href="https://github.com/abhishekghoshh" rel="noopener" target="_blank">Abhishek Ghosh</a>
+</div>
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" rel="noopener" target="_blank">
+      Material for MkDocs
+    </a>
+</div>
+<div class="md-social">
+<a class="md-social__link" href="https://github.com/abhishekghoshh" rel="noopener" target="_blank" title="github.com">
+<svg viewbox="0 0 480 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M186.1 328.7c0 20.9-10.9 55.1-36.7 55.1s-36.7-34.2-36.7-55.1 10.9-55.1 36.7-55.1 36.7 34.2 36.7 55.1M480 278.2c0 31.9-3.2 65.7-17.5 95-37.9 76.6-142.1 74.8-216.7 74.8-75.8 0-186.2 2.7-225.6-74.8-14.6-29-20.2-63.1-20.2-95 0-41.9 13.9-81.5 41.5-113.6-5.2-15.8-7.7-32.4-7.7-48.8 0-21.5 4.9-32.3 14.6-51.8 45.3 0 74.3 9 108.8 36 29-6.9 58.8-10 88.7-10 27 0 54.2 2.9 80.4 9.2 34-26.7 63-35.2 107.8-35.2 9.8 19.5 14.6 30.3 14.6 51.8 0 16.4-2.6 32.7-7.7 48.2 27.5 32.4 39 72.3 39 114.2m-64.3 50.5c0-43.9-26.7-82.6-73.5-82.6-18.9 0-37 3.4-56 6-14.9 2.3-29.8 3.2-45.1 3.2-15.2 0-30.1-.9-45.1-3.2-18.7-2.6-37-6-56-6-46.8 0-73.5 38.7-73.5 82.6 0 87.8 80.4 101.3 150.4 101.3h48.2c70.3 0 150.6-13.4 150.6-101.3m-82.6-55.1c-25.8 0-36.7 34.2-36.7 55.1s10.9 55.1 36.7 55.1 36.7-34.2 36.7-55.1-10.9-55.1-36.7-55.1"></path></svg>
+</a>
+<a class="md-social__link" href="https://x.com/abhishek_ghoshh" rel="noopener" target="_blank" title="x.com">
+<svg viewbox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M459.37 151.716c.325 4.548.325 9.097.325 13.645 0 138.72-105.583 298.558-298.558 298.558-59.452 0-114.68-17.219-161.137-47.106 8.447.974 16.568 1.299 25.34 1.299 49.055 0 94.213-16.568 130.274-44.832-46.132-.975-84.792-31.188-98.112-72.772 6.498.974 12.995 1.624 19.818 1.624 9.421 0 18.843-1.3 27.614-3.573-48.081-9.747-84.143-51.98-84.143-102.985v-1.299c13.969 7.797 30.214 12.67 47.431 13.319-28.264-18.843-46.781-51.005-46.781-87.391 0-19.492 5.197-37.36 14.294-52.954 51.655 63.675 129.3 105.258 216.365 109.807-1.624-7.797-2.599-15.918-2.599-24.04 0-57.828 46.782-104.934 104.934-104.934 30.213 0 57.502 12.67 76.67 33.137 23.715-4.548 46.456-13.32 66.599-25.34-7.798 24.366-24.366 44.833-46.132 57.827 21.117-2.273 41.584-8.122 60.426-16.243-14.292 20.791-32.161 39.308-52.628 54.253"></path></svg>
+</a>
+<a class="md-social__link" href="https://www.linkedin.com/in/abhishek-ghosh-220679132/" rel="noopener" target="_blank" title="www.linkedin.com">
+<svg viewbox="0 0 448 512" xmlns="http://www.w3.org/2000/svg"><!--! Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2024 Fonticons, Inc.--><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3M135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5m282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9z"></path></svg>
+</a>
+</div>
+</div>
+</div>
+</footer>
+</div>
+<div class="md-dialog" data-md-component="dialog">
+<div class="md-dialog__inner md-typeset"></div>
+</div>
+<div class="md-progress" data-md-component="progress" role="progressbar"></div>
+<script id="__config" type="application/json">{"base": "../..", "features": ["navigation.tabs", "navigation.sections", "navigation.tabs.sticky", "navigation.top", "navigation.instant", "navigation.instant.progress", "navigation.tracking", "navigation.expand", "navigation.footer", "navigation.indexes", "toc.follow", "search.suggest", "search.share", "search.highlight", "content.tabs.link", "content.code.annotate", "content.code.copy", "content.action.edit", "content.action.view"], "search": "../../assets/javascripts/workers/search.f8cc74c7.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+<script src="../../assets/javascripts/bundle.60a45f97.min.js"></script>
+<script type="module">import mermaid from "https://unpkg.com/mermaid@10.4.0/dist/mermaid.esm.min.mjs";
+window.mermaidConfig = {default: {
+    startOnLoad: false
+}};</script></body>
+</html>
